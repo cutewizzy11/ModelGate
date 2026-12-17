@@ -68,6 +68,12 @@ Everything listed under "Found" was reproduced by a test or script before it was
   fingerprints ignored the file path, so identical findings in two files collided. Fixed.
 * 95 tests pass on 3.13 and 3.10.
 
+## Benchmark
+
+`BENCHMARK.md`: 97 harmless files vs picklescan, fickling and ModelScan. ModelGate flagged 72/72 textbook
+payloads (others 47 to 68) but flagged 2/17 benign files (default-deny). Self-made corpus, no evasion
+techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pass.
+
 ## Found, not a scanner bug (worth knowing)
 
 * **The loader itself is a DoS target.** A 35-byte input (`LONG_BINPUT` with index ~1.4 billion)

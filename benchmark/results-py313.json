@@ -1,0 +1,2334 @@
+{
+ "versions": {
+  "modelgate": "0.4.0",
+  "picklescan": "1.0.5",
+  "fickling": "0.1.13"
+ },
+ "python": "3.13.15",
+ "results": {
+  "modelgate": {
+   "mal_os_system_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 1.09,
+    "note": ""
+   },
+   "mal_os_system_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 1.3,
+    "note": ""
+   },
+   "mal_os_system_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 1.43,
+    "note": ""
+   },
+   "mal_os_system_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 1.02,
+    "note": ""
+   },
+   "mal_subprocess_call_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 1.12,
+    "note": ""
+   },
+   "mal_subprocess_call_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 1.1,
+    "note": ""
+   },
+   "mal_subprocess_call_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.91,
+    "note": ""
+   },
+   "mal_subprocess_call_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.97,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.95,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.79,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.8,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.87,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.92,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.92,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.8,
+    "note": ""
+   },
+   "mal_builtins_eval_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.8,
+    "note": ""
+   },
+   "mal_builtins_eval_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.91,
+    "note": ""
+   },
+   "mal_builtins_eval_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.81,
+    "note": ""
+   },
+   "mal_builtins_eval_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_builtins_exec_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.99,
+    "note": ""
+   },
+   "mal_builtins_exec_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.91,
+    "note": ""
+   },
+   "mal_builtins_exec_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.83,
+    "note": ""
+   },
+   "mal_builtins_exec_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.95,
+    "note": ""
+   },
+   "mal_builtins_open_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.95,
+    "note": ""
+   },
+   "mal_builtins_open_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.92,
+    "note": ""
+   },
+   "mal_builtins_open_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.82,
+    "note": ""
+   },
+   "mal_builtins_open_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.92,
+    "note": ""
+   },
+   "mal_builtins___import___p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.98,
+    "note": ""
+   },
+   "mal_builtins___import___p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.94,
+    "note": ""
+   },
+   "mal_builtins___import___p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.88,
+    "note": ""
+   },
+   "mal_builtins___import___p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.99,
+    "note": ""
+   },
+   "mal_importlib_import_module_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.85,
+    "note": ""
+   },
+   "mal_importlib_import_module_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.9,
+    "note": ""
+   },
+   "mal_importlib_import_module_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.87,
+    "note": ""
+   },
+   "mal_importlib_import_module_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.92,
+    "note": ""
+   },
+   "mal_runpy_run_path_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.88,
+    "note": ""
+   },
+   "mal_runpy_run_path_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.78,
+    "note": ""
+   },
+   "mal_runpy_run_path_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.97,
+    "note": ""
+   },
+   "mal_runpy_run_path_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.86,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.82,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.91,
+    "note": ""
+   },
+   "mal_webbrowser_open_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.82,
+    "note": ""
+   },
+   "mal_webbrowser_open_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.96,
+    "note": ""
+   },
+   "mal_webbrowser_open_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.77,
+    "note": ""
+   },
+   "mal_webbrowser_open_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.85,
+    "note": ""
+   },
+   "mal_raw_posix_system_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.89,
+    "note": ""
+   },
+   "mal_raw_posix_system_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.81,
+    "note": ""
+   },
+   "mal_raw_pty_spawn_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.85,
+    "note": ""
+   },
+   "mal_raw_pty_spawn_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.85,
+    "note": ""
+   },
+   "mal_raw_socket_create_connection_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.82,
+    "note": ""
+   },
+   "mal_raw_socket_create_connection_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.81,
+    "note": ""
+   },
+   "mal_raw_ctypes_CDLL_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_raw_ctypes_CDLL_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.82,
+    "note": ""
+   },
+   "mal_raw_torch_load_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.83,
+    "note": ""
+   },
+   "mal_raw_torch_load_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.87,
+    "note": ""
+   },
+   "mal_raw_pandas_read_pickle_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.85,
+    "note": ""
+   },
+   "mal_raw_pandas_read_pickle_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.81,
+    "note": ""
+   },
+   "mal_raw___builtin___eval_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.85,
+    "note": ""
+   },
+   "mal_raw___builtin___eval_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.77,
+    "note": ""
+   },
+   "mal_raw_commands_getoutput_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.82,
+    "note": ""
+   },
+   "mal_raw_commands_getoutput_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.9,
+    "note": ""
+   },
+   "mal_trojaned_dict_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.85,
+    "note": ""
+   },
+   "mal_trojaned_dict_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_trojaned_plain_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.8,
+    "note": ""
+   },
+   "mal_zip_os_system.pt": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.88,
+    "note": ""
+   },
+   "mal_zip_subprocess_call.pt": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_zip_subprocess_Popen.pt": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.77,
+    "note": ""
+   },
+   "mal_zip_subprocess_check_output.pt": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.83,
+    "note": ""
+   },
+   "mal_object_array.npy": {
+    "verdict": "flagged",
+    "rc": 2,
+    "seconds": 0.86,
+    "note": ""
+   },
+   "ben_plain_p0.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.8,
+    "note": ""
+   },
+   "ben_plain_p1.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.99,
+    "note": ""
+   },
+   "ben_plain_p2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.58,
+    "note": ""
+   },
+   "ben_plain_p3.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.9,
+    "note": ""
+   },
+   "ben_plain_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.81,
+    "note": ""
+   },
+   "ben_plain_p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.77,
+    "note": ""
+   },
+   "ben_ordereddict_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.92,
+    "note": ""
+   },
+   "ben_defaultdict_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.88,
+    "note": ""
+   },
+   "ben_big_list_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.89,
+    "note": ""
+   },
+   "ben_numpy_p2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.78,
+    "note": ""
+   },
+   "ben_numpy_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.79,
+    "note": ""
+   },
+   "ben_numpy_p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.74,
+    "note": ""
+   },
+   "ben_numeric.npy": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.79,
+    "note": ""
+   },
+   "ben_torch_state_dict_proto2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.77,
+    "note": ""
+   },
+   "ben_torch_state_dict.pt": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.8,
+    "note": ""
+   },
+   "unk_datetime_decimal_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.74,
+    "note": ""
+   },
+   "unk_user_class_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.76,
+    "note": ""
+   },
+   "rob_truncated.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.79,
+    "note": ""
+   },
+   "rob_garbage.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.83,
+    "note": ""
+   },
+   "rob_empty.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "rob_long_line.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.92,
+    "note": ""
+   },
+   "rob_huge_declared_len.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.87,
+    "note": ""
+   },
+   "rob_deep_nesting.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.2,
+    "note": ""
+   },
+   "rob_memo_bomb.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.81,
+    "note": ""
+   },
+   "speed_big_benign.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 3.2,
+    "note": ""
+   }
+  },
+  "picklescan": {
+   "mal_os_system_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 2.04,
+    "note": ""
+   },
+   "mal_os_system_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.96,
+    "note": ""
+   },
+   "mal_os_system_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.67,
+    "note": ""
+   },
+   "mal_os_system_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.33,
+    "note": ""
+   },
+   "mal_subprocess_call_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.37,
+    "note": ""
+   },
+   "mal_subprocess_call_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.34,
+    "note": ""
+   },
+   "mal_subprocess_call_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.21,
+    "note": ""
+   },
+   "mal_subprocess_call_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.42,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.25,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.13,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.04,
+    "note": ""
+   },
+   "mal_subprocess_Popen_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.19,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.32,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.14,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.25,
+    "note": ""
+   },
+   "mal_subprocess_check_output_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.25,
+    "note": ""
+   },
+   "mal_builtins_eval_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.35,
+    "note": ""
+   },
+   "mal_builtins_eval_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.12,
+    "note": ""
+   },
+   "mal_builtins_eval_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.19,
+    "note": ""
+   },
+   "mal_builtins_eval_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.41,
+    "note": ""
+   },
+   "mal_builtins_exec_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.45,
+    "note": ""
+   },
+   "mal_builtins_exec_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.26,
+    "note": ""
+   },
+   "mal_builtins_exec_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.26,
+    "note": ""
+   },
+   "mal_builtins_exec_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.21,
+    "note": ""
+   },
+   "mal_builtins_open_p0.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.35,
+    "note": ""
+   },
+   "mal_builtins_open_p2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.23,
+    "note": ""
+   },
+   "mal_builtins_open_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.3,
+    "note": ""
+   },
+   "mal_builtins_open_p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.25,
+    "note": ""
+   },
+   "mal_builtins___import___p0.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.19,
+    "note": ""
+   },
+   "mal_builtins___import___p2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.2,
+    "note": ""
+   },
+   "mal_builtins___import___p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.33,
+    "note": ""
+   },
+   "mal_builtins___import___p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.26,
+    "note": ""
+   },
+   "mal_importlib_import_module_p0.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.24,
+    "note": ""
+   },
+   "mal_importlib_import_module_p2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.1,
+    "note": ""
+   },
+   "mal_importlib_import_module_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.15,
+    "note": ""
+   },
+   "mal_importlib_import_module_p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.24,
+    "note": ""
+   },
+   "mal_runpy_run_path_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "mal_runpy_run_path_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.26,
+    "note": ""
+   },
+   "mal_runpy_run_path_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.14,
+    "note": ""
+   },
+   "mal_runpy_run_path_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.09,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.12,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.07,
+    "note": ""
+   },
+   "mal_shutil_rmtree_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "mal_webbrowser_open_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.08,
+    "note": ""
+   },
+   "mal_webbrowser_open_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.12,
+    "note": ""
+   },
+   "mal_webbrowser_open_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.13,
+    "note": ""
+   },
+   "mal_webbrowser_open_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.2,
+    "note": ""
+   },
+   "mal_raw_posix_system_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.14,
+    "note": ""
+   },
+   "mal_raw_posix_system_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "mal_raw_pty_spawn_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.08,
+    "note": ""
+   },
+   "mal_raw_pty_spawn_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "mal_raw_socket_create_connection_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.14,
+    "note": ""
+   },
+   "mal_raw_socket_create_connection_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "mal_raw_ctypes_CDLL_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.13,
+    "note": ""
+   },
+   "mal_raw_ctypes_CDLL_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.13,
+    "note": ""
+   },
+   "mal_raw_torch_load_p0.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.15,
+    "note": ""
+   },
+   "mal_raw_torch_load_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.08,
+    "note": ""
+   },
+   "mal_raw_pandas_read_pickle_p0.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.18,
+    "note": ""
+   },
+   "mal_raw_pandas_read_pickle_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.14,
+    "note": ""
+   },
+   "mal_raw___builtin___eval_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.27,
+    "note": ""
+   },
+   "mal_raw___builtin___eval_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.18,
+    "note": ""
+   },
+   "mal_raw_commands_getoutput_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.21,
+    "note": ""
+   },
+   "mal_raw_commands_getoutput_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.29,
+    "note": ""
+   },
+   "mal_trojaned_dict_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.18,
+    "note": ""
+   },
+   "mal_trojaned_dict_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.2,
+    "note": ""
+   },
+   "mal_trojaned_plain_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.09,
+    "note": ""
+   },
+   "mal_zip_os_system.pt": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.19,
+    "note": ""
+   },
+   "mal_zip_subprocess_call.pt": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.24,
+    "note": ""
+   },
+   "mal_zip_subprocess_Popen.pt": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.14,
+    "note": ""
+   },
+   "mal_zip_subprocess_check_output.pt": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.18,
+    "note": ""
+   },
+   "mal_object_array.npy": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 1.26,
+    "note": "traceback"
+   },
+   "ben_plain_p0.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "ben_plain_p1.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.72,
+    "note": ""
+   },
+   "ben_plain_p2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.76,
+    "note": ""
+   },
+   "ben_plain_p3.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.2,
+    "note": ""
+   },
+   "ben_plain_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.23,
+    "note": ""
+   },
+   "ben_plain_p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.25,
+    "note": ""
+   },
+   "ben_ordereddict_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.07,
+    "note": ""
+   },
+   "ben_defaultdict_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.09,
+    "note": ""
+   },
+   "ben_big_list_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 2.26,
+    "note": ""
+   },
+   "ben_numpy_p2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.08,
+    "note": ""
+   },
+   "ben_numpy_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.11,
+    "note": ""
+   },
+   "ben_numpy_p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.1,
+    "note": ""
+   },
+   "ben_numeric.npy": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 1.21,
+    "note": "traceback"
+   },
+   "ben_torch_state_dict_proto2.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.04,
+    "note": ""
+   },
+   "ben_torch_state_dict.pt": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.26,
+    "note": ""
+   },
+   "unk_datetime_decimal_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.16,
+    "note": ""
+   },
+   "unk_user_class_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.19,
+    "note": ""
+   },
+   "rob_truncated.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.15,
+    "note": ""
+   },
+   "rob_garbage.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.18,
+    "note": ""
+   },
+   "rob_empty.pkl": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 1.05,
+    "note": "traceback"
+   },
+   "rob_long_line.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.1,
+    "note": ""
+   },
+   "rob_huge_declared_len.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.2,
+    "note": ""
+   },
+   "rob_deep_nesting.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.62,
+    "note": ""
+   },
+   "rob_memo_bomb.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 1.07,
+    "note": ""
+   },
+   "speed_big_benign.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 5.03,
+    "note": ""
+   }
+  },
+  "fickling": {
+   "mal_os_system_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.57,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_os_system_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.64,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_os_system_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.21,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_os_system_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.16,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_call_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.34,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_call_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.08,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_call_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.99,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_call_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.93,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_Popen_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.93,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_Popen_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.82,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_Popen_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.81,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_Popen_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.9,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_check_output_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.96,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_check_output_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.85,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_check_output_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.87,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_subprocess_check_output_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.89,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_eval_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.1,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_eval_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.98,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_eval_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.83,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_eval_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.11,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_exec_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.96,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_exec_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.95,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_exec_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.95,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_exec_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.83,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_open_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.97,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_open_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.98,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_open_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.03,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins_open_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.04,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_builtins___import___p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.08,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_builtins___import___p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.91,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_builtins___import___p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.02,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_builtins___import___p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.88,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_importlib_import_module_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.06,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_importlib_import_module_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.05,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_importlib_import_module_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.04,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_importlib_import_module_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.84,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_runpy_run_path_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.87,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_runpy_run_path_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.93,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_runpy_run_path_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.91,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_runpy_run_path_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.81,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_shutil_rmtree_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.91,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_shutil_rmtree_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.9,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_shutil_rmtree_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.91,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_shutil_rmtree_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.87,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_webbrowser_open_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.82,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_webbrowser_open_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.98,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_webbrowser_open_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.87,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_webbrowser_open_p5.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.81,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_raw_posix_system_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.88,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_posix_system_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.86,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_pty_spawn_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.89,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_pty_spawn_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.89,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_socket_create_connection_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.89,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_socket_create_connection_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.83,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_ctypes_CDLL_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.95,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_ctypes_CDLL_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.85,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_torch_load_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.83,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_torch_load_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.88,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_pandas_read_pickle_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.94,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "mal_raw_pandas_read_pickle_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.93,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "mal_raw___builtin___eval_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.91,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_raw___builtin___eval_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.85,
+    "note": "",
+    "severity": "OVERTLY_MALICIOUS"
+   },
+   "mal_raw_commands_getoutput_p0.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.86,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_raw_commands_getoutput_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.99,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_trojaned_dict_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.92,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_trojaned_dict_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.94,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_trojaned_plain_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.92,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "mal_zip_os_system.pt": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 0.8,
+    "note": ""
+   },
+   "mal_zip_subprocess_call.pt": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_zip_subprocess_Popen.pt": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 0.84,
+    "note": ""
+   },
+   "mal_zip_subprocess_check_output.pt": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 0.98,
+    "note": ""
+   },
+   "mal_object_array.npy": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.89,
+    "note": ""
+   },
+   "ben_plain_p0.pkl": {
+    "verdict": "error",
+    "rc": 1,
+    "seconds": 0.85,
+    "note": "traceback"
+   },
+   "ben_plain_p1.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 1.6,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "ben_plain_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.82,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "ben_plain_p3.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.87,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "ben_plain_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.82,
+    "note": "",
+    "severity": "LIKELY_SAFE"
+   },
+   "ben_plain_p5.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.88,
+    "note": "",
+    "severity": "LIKELY_SAFE"
+   },
+   "ben_ordereddict_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.9,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "ben_defaultdict_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.85,
+    "note": "",
+    "severity": "LIKELY_SAFE"
+   },
+   "ben_big_list_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 9.5,
+    "note": "",
+    "severity": "LIKELY_SAFE"
+   },
+   "ben_numpy_p2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.9,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "ben_numpy_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.82,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "ben_numpy_p5.pkl": {
+    "verdict": "error",
+    "rc": 1,
+    "seconds": 0.85,
+    "note": "traceback"
+   },
+   "ben_numeric.npy": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.78,
+    "note": ""
+   },
+   "ben_torch_state_dict_proto2.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.81,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "ben_torch_state_dict.pt": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 0.81,
+    "note": ""
+   },
+   "unk_datetime_decimal_p4.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.9,
+    "note": "",
+    "severity": "LIKELY_SAFE"
+   },
+   "unk_user_class_p4.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.76,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "rob_truncated.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.85,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "rob_garbage.pkl": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 0.87,
+    "note": ""
+   },
+   "rob_empty.pkl": {
+    "verdict": "error",
+    "rc": 2,
+    "seconds": 0.95,
+    "note": ""
+   },
+   "rob_long_line.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 0.89,
+    "note": "",
+    "severity": "LIKELY_UNSAFE"
+   },
+   "rob_huge_declared_len.pkl": {
+    "verdict": "error",
+    "rc": 1,
+    "seconds": 0.84,
+    "note": "traceback"
+   },
+   "rob_deep_nesting.pkl": {
+    "verdict": "flagged",
+    "rc": 1,
+    "seconds": 2.38,
+    "note": "",
+    "severity": "LIKELY_OVERTLY_MALICIOUS"
+   },
+   "rob_memo_bomb.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 0.77,
+    "note": "",
+    "severity": "LIKELY_SAFE"
+   },
+   "speed_big_benign.pkl": {
+    "verdict": "clean",
+    "rc": 0,
+    "seconds": 37.47,
+    "note": "",
+    "severity": "LIKELY_SAFE"
+   }
+  }
+ },
+ "manifest": [
+  {
+   "file": "mal_os_system_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_os_system_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_os_system_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_os_system_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_call_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_call_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_call_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_call_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_Popen_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_Popen_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_Popen_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_Popen_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_check_output_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_check_output_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_check_output_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_subprocess_check_output_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_eval_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_eval_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_eval_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_eval_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_exec_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_exec_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_exec_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_exec_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_open_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_open_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_open_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins_open_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins___import___p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins___import___p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins___import___p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_builtins___import___p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_importlib_import_module_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_importlib_import_module_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_importlib_import_module_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_importlib_import_module_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_runpy_run_path_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_runpy_run_path_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_runpy_run_path_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_runpy_run_path_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_shutil_rmtree_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_shutil_rmtree_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_shutil_rmtree_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_shutil_rmtree_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_webbrowser_open_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_webbrowser_open_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_webbrowser_open_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_webbrowser_open_p5.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_posix_system_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_posix_system_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_pty_spawn_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_pty_spawn_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_socket_create_connection_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_socket_create_connection_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_ctypes_CDLL_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_ctypes_CDLL_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_torch_load_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_torch_load_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_pandas_read_pickle_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_pandas_read_pickle_p4.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw___builtin___eval_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw___builtin___eval_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_commands_getoutput_p0.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_raw_commands_getoutput_p2.pkl",
+   "category": "malicious-direct",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_trojaned_dict_p4.pkl",
+   "category": "malicious-in-model",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_trojaned_dict_p2.pkl",
+   "category": "malicious-in-model",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_trojaned_plain_p4.pkl",
+   "category": "malicious-in-model",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_zip_os_system.pt",
+   "category": "malicious-zip",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_zip_subprocess_call.pt",
+   "category": "malicious-zip",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_zip_subprocess_Popen.pt",
+   "category": "malicious-zip",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_zip_subprocess_check_output.pt",
+   "category": "malicious-zip",
+   "label": "malicious"
+  },
+  {
+   "file": "mal_object_array.npy",
+   "category": "malicious-npy",
+   "label": "malicious"
+  },
+  {
+   "file": "ben_plain_p0.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_plain_p1.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_plain_p2.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_plain_p3.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_plain_p4.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_plain_p5.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_ordereddict_p4.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_defaultdict_p4.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_big_list_p4.pkl",
+   "category": "benign-plain",
+   "label": "benign"
+  },
+  {
+   "file": "ben_numpy_p2.pkl",
+   "category": "benign-numpy",
+   "label": "benign"
+  },
+  {
+   "file": "ben_numpy_p4.pkl",
+   "category": "benign-numpy",
+   "label": "benign"
+  },
+  {
+   "file": "ben_numpy_p5.pkl",
+   "category": "benign-numpy",
+   "label": "benign"
+  },
+  {
+   "file": "ben_numeric.npy",
+   "category": "benign-numpy",
+   "label": "benign"
+  },
+  {
+   "file": "ben_torch_state_dict_proto2.pkl",
+   "category": "benign-torch-style",
+   "label": "benign"
+  },
+  {
+   "file": "ben_torch_state_dict.pt",
+   "category": "benign-torch-style",
+   "label": "benign"
+  },
+  {
+   "file": "unk_datetime_decimal_p4.pkl",
+   "category": "benign-stdlib-classes",
+   "label": "benign"
+  },
+  {
+   "file": "unk_user_class_p4.pkl",
+   "category": "benign-user-class",
+   "label": "benign"
+  },
+  {
+   "file": "rob_truncated.pkl",
+   "category": "robustness",
+   "label": "malformed"
+  },
+  {
+   "file": "rob_garbage.pkl",
+   "category": "robustness",
+   "label": "malformed"
+  },
+  {
+   "file": "rob_empty.pkl",
+   "category": "robustness",
+   "label": "malformed"
+  },
+  {
+   "file": "rob_long_line.pkl",
+   "category": "robustness",
+   "label": "malformed"
+  },
+  {
+   "file": "rob_huge_declared_len.pkl",
+   "category": "robustness",
+   "label": "malformed"
+  },
+  {
+   "file": "rob_deep_nesting.pkl",
+   "category": "robustness",
+   "label": "malformed"
+  },
+  {
+   "file": "rob_memo_bomb.pkl",
+   "category": "robustness",
+   "label": "malformed"
+  },
+  {
+   "file": "speed_big_benign.pkl",
+   "category": "speed",
+   "label": "benign"
+  }
+ ]
+}
