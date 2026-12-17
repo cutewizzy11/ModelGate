@@ -1,0 +1,81 @@
+# Audit log
+
+What was checked on ModelGate 0.1 -> 0.2, what was found, and what was done about it.
+Everything listed under "Found" was reproduced by a test or script before it was fixed.
+
+## How it was checked
+
+1. **Differential fuzzing against the real unpickler** (`tools/diff_fuzz.py`). CPython's own
+   C `Unpickler` is run with `find_class()` replaced by a stub that records the `(module, name)`
+   it is asked for and returns a harmless class, so nothing real is ever imported or called.
+   Invariants, per input:
+   * every risky import the real loader requests must be reported by the scanner by name, or
+     covered by a conservative finding (`parse-error`, `dynamic-import`, `extension-ref`);
+   * stricter: every *dangerous* import the real loader requests must give an `unsafe` verdict.
+   Inputs come from three generators: random opcode programs biased towards memo/stack tricks,
+   byte-level mutations of real pickles, and text-opcode "quirk" prefixes followed by a payload.
+2. **Unit tests** (`tests/`, 56 tests): every finding below has a regression test.
+3. **Hostile-input probes**: declared lengths up to 8 EiB, 2 MiB lines, 50 000-deep nesting,
+   memo-index bombs, garbage, corrupt and duplicate-name zips, ANSI escape sequences in names.
+4. **Real-library check**: numpy 2.5 array pickles (protocols 2-5) and `.npy` object arrays.
+5. **Two interpreters**: Python 3.13 and 3.10.
+
+## Final results (final code)
+
+| Check | Result |
+|-------|--------|
+| Unit tests, Python 3.13 | 56 passed |
+| Unit tests, Python 3.10 | 56 passed (numpy-dependent tests skipped where numpy is absent) |
+| Differential fuzz, 3.13, seeds 31, 32, 33 (12,000 cases each) | 0 missed, 0 weak verdicts |
+| Differential fuzz, 3.10, seed 34 (12,000 cases) | 0 missed, 0 weak verdicts |
+| Risky imports the real loader requested, across those 48,000 cases | 12,797, every one reported (about 85% by exact name, the rest by a conservative finding) |
+| Dangerous imports among them | 7,678, every one gave an `unsafe` verdict |
+| Throughput | about 1.6 MB/s on opcode-dense pickles; a 200 MB zip checkpoint in about 1.3 s |
+
+## Found and fixed
+
+| # | Problem | How it was found | Fix |
+|---|---------|------------------|-----|
+| 1 | **Parser differential (most important).** CPython's C unpickler reads the text integer `I3\x00\n` as 3; `pickletools` rejects it. The scanner stopped at that opcode and never saw a malicious import placed after it, while the real loader went on to import `posix.system`. Reported only as a generic "suspicious". | Fuzzer: a case that loaded but would not parse | On any parse failure the scanner now probes the unparsed bytes for imports and for risky names in the exact encodings pickle uses; result is `unsafe`. Verified that the real unpickler does reach the import in the test sample. |
+| 2 | Module names containing a space were split in the wrong place (`colle tions` shown as `colle.tions`). | Fuzzer | `GLOBAL`/`INST` names are now re-read from the raw bytes. |
+| 3 | `pickletools` applies backslash escapes to `GLOBAL` text; the real unpickler does not, so the two could disagree about the name. | Code review of pickletools | Same raw-byte re-read. |
+| 4 | `DUP` was not tracked, losing the value of a duplicated string. | Code review, then test | Stack simulation duplicates the top. |
+| 5 | `OBJ` calls were not marked as called. | Code review | Fixed. |
+| 6 | Python 2 aliases (`__builtin__`, `copy_reg`, `commands` ...) were only partly handled, and always applied. CPython maps them only for protocols below 3. | Fuzzer + reading CPython behaviour | Uses CPython's own `_compat_pickle` tables, and only below protocol 3. |
+| 7 | **False positive on real data:** numpy protocol-5 array pickles import `numpy._core.numeric._frombuffer`, which was not on the allow list. | Test with real numpy | Added to the allow list. |
+| 8 | If the first pickle failed to parse, scanning carried on from the middle of the file, giving noise and wasting time. | Hostile-input probe | Stops at the first failure. |
+| 9 | **Memory DoS in the scanner.** A pickle declaring a 3 GiB string could make a buffered file allocate that much before noticing the file was short. | Hostile-input probe | Reads are capped to the bytes that remain, and single lines to 1 MiB. Peak memory on those inputs is about 1 MB. |
+| 10 | Terminal injection: a hostile module name containing ANSI escapes could clear or forge the scanner's own output. | Test | Control characters are escaped in text output. |
+| 11 | Scanner could raise on unreadable, corrupt or encrypted input. | Test | Never raises: errors become `io-error` findings (suspicious). |
+| 12 | Zip handling: only the first of duplicate-named members would be trusted; oversized members read whole; pickles without a `.pkl` name ignored silently. | Review | All members scanned; 1 GiB cap with a `too-large` finding; look-alikes reported as info. |
+| 13 | Compressed containers (gzip/bzip2/xz/zstd) were parsed as garbage. | Review | Reported as `compressed-container` (suspicious) rather than silently passed or mislabelled. |
+| 14 | An empty directory scan exited 0 ("all clear"). | CLI test | Exit code 3. |
+| 15 | Dotted attribute paths (`OrderedDict.__init__.__globals__`) were not examined. | Review | Classified as dangerous/suspicious. |
+| 16 | A junk entry (`builtins_eval`) in the deny list; deny list too small. | Review | Removed; expanded with well-known gadget modules. |
+| 17 | Slow on large files (0.04 M opcodes/s): `pickletools` makes a `tell()` system call per opcode on real files. | Benchmark | Memory-mapped input; 4.3x faster. |
+
+## Found, not a scanner bug (worth knowing)
+
+* **The loader itself is a DoS target.** A 35-byte input (`LONG_BINPUT` with index ~1.4 billion)
+  made CPython's real unpickler stall for 167 s allocating a memo table. The scanner is unaffected
+  (sparse dict). `safe_loads` restricts *which classes* can be built; it does **not** bound memory.
+  Scan first, and cap input size, before loading anything untrusted.
+
+## Behaviour that is a deliberate decision
+
+* A stream that cannot be parsed **and** carries a risky name (`os`, `posix`, `eval` ...) in a pickle
+  string encoding is reported `unsafe`, not just `suspicious`. A genuine model file parses cleanly,
+  so this can only wrongly flag a *corrupt* file that happens to contain such a string.
+* The best verdict is `no-issues-found`, never "safe".
+
+## Still not covered
+
+* Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.
+* Differential testing used my generators. It found real bugs, but passing it is not a proof.
+* The probe after a parse failure is heuristic (regex plus a name list), not a second full parser.
+* Legacy torch files with several concatenated pickles are scanned, but a malicious pickle placed
+  where only the multi-pickle loader would read it, and which pickletools cannot parse, relies on the probe.
+* Formats not parsed: compressed pickles, joblib with compression, Keras/HDF5 lambdas, ONNX custom ops.
+* The sha256 and the scan read the file separately; a file changed between the two is not detected.
+  Load exactly the file you scanned and compare hashes.
+* CI file (`.github/workflows/test.yml`) is written but has not been run on GitHub.
