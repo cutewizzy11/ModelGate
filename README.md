@@ -6,7 +6,7 @@ A small, dependency-free **defensive** tool for ML model files that use Python's
 - **Safe loader:** an allow-list `Unpickler` that refuses every global not explicitly permitted, so unknown tricks fail closed.
 - **Differential fuzzer:** checks the scanner against CPython's real unpickler (see below).
 
-Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.3.0.
+Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.4.0.
 
 ## Why
 
@@ -68,6 +68,36 @@ except LoadRefused as e:
   `numpy.load(..., allow_pickle=False)`). Exit codes: `0` loaded, `1` refused (suspicious), `2` refused (unsafe).
 - It does not limit CPU time or memory while loading. For hostile input, load in a throw-away process or container.
 
+## Policies, presets and SARIF
+
+```
+modelgate scan models/ --policy modelgate.json          # shared allow list for a team or repo
+modelgate scan models/ --preset stdlib-data             # opt-in: datetime, decimal, fractions, Counter
+modelgate scan models/ --sarif results.sarif            # also write SARIF 2.1.0
+```
+
+A policy file is JSON, and unknown keys are an error so a typo cannot silently weaken it:
+
+```json
+{"presets": ["stdlib-data"], "allow": ["mypkg.layers:*", "mypkg.model:Net"]}
+```
+
+- Policies and presets apply to `scan` and `load` alike, so the scan and the loader always agree.
+- **The allow list never overrides the deny list.** `--allow os:system` still reports `os.system` as
+  dangerous (tested). Presets hold only pure-data classes. Libraries such as scikit-learn or pandas are
+  deliberately not presets: their classes can run code in `__setstate__`, so each is a decision for the
+  model's owner.
+- SARIF output is validated against the official 2.1.0 schema. Paths are relative, so an upload does
+  not leak local directory names; names taken from files are escaped so they cannot inject markdown.
+  To see findings in GitHub code scanning:
+
+```yaml
+- run: python -m modelgate scan models/ --sarif modelgate.sarif --fail-on unsafe
+  continue-on-error: true
+- uses: github/codeql-action/upload-sarif@v3     # pin to a commit SHA in real use
+  with: { sarif_file: modelgate.sarif }
+```
+
 ## How the scanner works
 
 1. Walks opcodes with `pickletools.genops` and runs a **stack simulation** (MARK, memo, DUP,
@@ -89,7 +119,7 @@ except LoadRefused as e:
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **76 unit tests**, passing on Python 3.13 and 3.10.
+- **95 unit tests**, passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.

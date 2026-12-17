@@ -61,6 +61,13 @@ Everything listed under "Found" was reproduced by a test or script before it was
 * New scanner finding `memo-bomb` (memo index over 16 million): closes the loader stall found earlier
   for the verified-load path. 76 tests pass on 3.13 and 3.10; fuzz seeds 41 and 42 (10,000 cases each): 0 missed.
 
+## 0.4.0 additions
+
+* `--policy` JSON files and opt-in `--preset stdlib-data`; the allow list can never override the deny list.
+* `--sarif`: output checked against the official SARIF 2.1.0 schema (0 errors). Bug found by its own tests:
+  fingerprints ignored the file path, so identical findings in two files collided. Fixed.
+* 95 tests pass on 3.13 and 3.10.
+
 ## Found, not a scanner bug (worth knowing)
 
 * **The loader itself is a DoS target.** A 35-byte input (`LONG_BINPUT` with index ~1.4 billion)

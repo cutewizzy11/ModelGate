@@ -99,18 +99,80 @@ def normalise(module: str, name: str, proto=None):
     return module, name
 
 
-def parse_allow(specs):
-    """Build an allow table from 'module:name' strings (use 'module:*' for a whole module).
+# Opt-in presets: extra allow-list entries for pure-data classes. Each entry was chosen because
+# unpickling it only builds a value; none runs code, touches files or imports other modules.
+# Nothing here is on by default. Third-party libraries (scikit-learn, pandas, transformers...) are
+# deliberately NOT presets: their classes can have arbitrary __setstate__ code, so each one needs
+# a decision by whoever owns the model.
+PRESETS = {
+    "stdlib-data": {
+        "datetime": {"date", "datetime", "time", "timedelta", "timezone"},
+        "decimal": {"Decimal"},
+        "fractions": {"Fraction"},
+        "collections": {"Counter"},
+    },
+}
 
-    Returns a new dict that extends the default ALLOWED table.
+_POLICY_KEYS = {"allow", "presets"}
+MAX_POLICY_BYTES = 1 << 20
+
+
+def _add_spec(table, spec):
+    if not isinstance(spec, str):
+        raise ValueError(f"bad allow spec {spec!r}; expected a 'module:name' string")
+    module, sep, name = spec.partition(":")
+    if not sep or not module or not name:
+        raise ValueError(f"bad allow spec {spec!r}; expected module:name")
+    table.setdefault(module, set()).add(name)
+
+
+def parse_allow(specs=(), presets=()):
+    """Build an allow table from 'module:name' strings ('module:*' allows a whole module) and presets.
+
+    Returns a new dict that extends the default ALLOWED table. The allow list never overrides the
+    deny list: allowing 'os:system' still reports os.system as dangerous.
     """
     table = {m: set(n) for m, n in ALLOWED.items()}
+    for preset in presets or ():
+        if preset not in PRESETS:
+            raise ValueError(f"unknown preset {preset!r}; available: {', '.join(sorted(PRESETS))}")
+        for module, names in PRESETS[preset].items():
+            table.setdefault(module, set()).update(names)
     for spec in specs or ():
-        module, sep, name = spec.partition(":")
-        if not sep or not module or not name:
-            raise ValueError(f"bad allow spec {spec!r}; expected module:name")
-        table.setdefault(module, set()).add(name)
+        _add_spec(table, spec)
     return table
+
+
+def load_policy(path, specs=(), presets=()):
+    """Read a JSON policy file and return the combined allow table.
+
+    {"presets": ["stdlib-data"], "allow": ["mypkg.layers:*", "mypkg.model:Net"]}
+
+    Extra --allow specs and --preset names are merged in. Unknown keys are an error, so a typo
+    cannot silently leave a policy weaker than intended.
+    """
+    import json
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read(MAX_POLICY_BYTES + 1)
+    except OSError as exc:
+        raise ValueError(f"cannot read policy file {path}: {exc.strerror or exc}") from exc
+    if len(raw) > MAX_POLICY_BYTES:
+        raise ValueError("policy file is over 1 MiB")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:
+        raise ValueError(f"policy file {path} is not valid JSON: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError("policy file must be a JSON object")
+    extra = set(data) - _POLICY_KEYS
+    if extra:
+        raise ValueError(f"unknown policy key(s): {', '.join(sorted(map(str, extra)))}; allowed: allow, presets")
+    file_allow, file_presets = data.get("allow", []), data.get("presets", [])
+    for label, value in (("allow", file_allow), ("presets", file_presets)):
+        if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+            raise ValueError(f"policy key '{label}' must be a list of strings")
+    return parse_allow(list(file_allow) + list(specs or ()), list(file_presets) + list(presets or ()))
 
 
 def _has_prefix(module):

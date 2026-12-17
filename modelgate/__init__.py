@@ -6,4 +6,4 @@ from .verified import load_verified, verify_bytes, LoadRefused
 __all__ = ["scan_bytes", "scan_file", "Report", "Finding",
            "safe_load", "safe_loads", "RestrictedUnpickler", "parse_allow",
            "load_verified", "verify_bytes", "LoadRefused"]
-__version__ = "0.3.0"
+__version__ = "0.4.0"

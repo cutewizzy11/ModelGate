@@ -9,7 +9,7 @@ import os
 import sys
 
 from . import __version__
-from .policy import parse_allow
+from .policy import load_policy, parse_allow, PRESETS
 from .scanner import scan_file
 
 EXTS = (".pkl", ".pickle", ".pt", ".pth", ".bin", ".ckpt", ".npy", ".npz")
@@ -91,12 +91,21 @@ def main(argv=None):
                     help="extend the allow list (repeatable; MODULE:* allows a whole module)")
     ap.add_argument("--fail-on", choices=["suspicious", "unsafe"], default="suspicious",
                     help="lowest verdict that gives a non-zero exit code (default: suspicious)")
+    ap.add_argument("--preset", action="append", default=[], metavar="NAME",
+                    help="add a built-in opt-in allow list (repeatable): " + ", ".join(sorted(PRESETS)))
+    ap.add_argument("--policy", metavar="FILE",
+                    help='JSON policy file: {"presets": [...], "allow": ["module:name", ...]}')
+    ap.add_argument("--sarif", metavar="FILE",
+                    help="scan: also write SARIF 2.1.0 results to FILE ('-' = stdout instead of the normal output)")
     ap.add_argument("--all-files", action="store_true", help="when given a directory, scan every file")
     ap.add_argument("--version", action="version", version=__version__)
     ns = ap.parse_args(argv)
 
     try:
-        allow = parse_allow(ns.allow)
+        if ns.policy:
+            allow = load_policy(ns.policy, ns.allow, ns.preset)
+        else:
+            allow = parse_allow(ns.allow, ns.preset)
     except ValueError as exc:
         print(f"modelgate: {exc}", file=sys.stderr)
         return 3
@@ -111,7 +120,17 @@ def main(argv=None):
         print("modelgate: no files were scanned", file=sys.stderr)
         return 3
 
-    if ns.json:
+    if ns.sarif:
+        from .sarif import to_sarif
+        doc = json.dumps(to_sarif(reports, __version__), indent=2)
+        if ns.sarif == "-":
+            print(doc)
+        else:
+            with open(ns.sarif, "w", encoding="utf-8") as fh:
+                fh.write(doc + "\n")
+    if ns.sarif == "-":
+        pass
+    elif ns.json:
         print(json.dumps({"modelgate": __version__, "reports": [r.as_dict() for r in reports]}, indent=2))
     else:
         for r in reports:
