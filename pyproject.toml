@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77,<81"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,13 +7,18 @@ name = "modelgate"
 version = "0.2.0"
 description = "Static scanner and allow-list loader for pickled ML model files (defensive)."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Paul Idajio Anyebe" }]
 keywords = ["pickle", "security", "machine-learning", "model-hub", "supply-chain"]
 classifiers = [
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
   "Topic :: Security",
 ]
 dependencies = []
@@ -21,8 +26,17 @@ dependencies = []
 [project.optional-dependencies]
 test = ["numpy"]
 
+[project.urls]
+Homepage = "https://github.com/cutewizzy11/ModelGate"
+Issues = "https://github.com/cutewizzy11/ModelGate/issues"
+Security = "https://github.com/cutewizzy11/ModelGate/security/policy"
+
 [project.scripts]
 modelgate = "modelgate.__main__:main"
 
 [tool.setuptools]
 packages = ["modelgate"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+modelgate = ["py.typed"]

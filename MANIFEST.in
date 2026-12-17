@@ -1,0 +1,5 @@
+include LICENSE README.md AUDIT.md SECURITY.md
+recursive-include tests *.py
+recursive-include tools *.py
+prune samples
+global-exclude *.pkl *.pyc __pycache__
