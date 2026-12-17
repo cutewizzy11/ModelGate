@@ -26,6 +26,7 @@ MARK = object()
 UNKNOWN = object()
 
 _PUT = {"PUT", "BINPUT", "LONG_BINPUT"}
+MAX_MEMO_INDEX = 16_000_000   # a pointer table of this size is ~128 MB
 _GET = {"GET", "BINGET", "LONG_BINGET"}
 _STR_PUSH = {"SHORT_BINUNICODE", "BINUNICODE", "BINUNICODE8", "UNICODE",
              "STRING", "BINSTRING", "SHORT_BINSTRING"}
@@ -229,6 +230,12 @@ def _scan_one(f, allow):
                 stack.append(MARK)
                 continue
             if name in _PUT:
+                if arg > MAX_MEMO_INDEX:
+                    # CPython sizes its memo table from this index: a ~35 byte pickle can make the
+                    # real loader allocate gigabytes and stall for minutes. No real model does this.
+                    findings.append(Finding(
+                        "suspicious", "memo-bomb",
+                        f"memo index {arg} is absurdly large; loading this could exhaust memory", pos))
                 memo[arg] = stack[-1] if stack else UNKNOWN
                 continue
             if name == "MEMOIZE":

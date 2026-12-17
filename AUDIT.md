@@ -54,6 +54,13 @@ Everything listed under "Found" was reproduced by a test or script before it was
 | 16 | A junk entry (`builtins_eval`) in the deny list; deny list too small. | Review | Removed; expanded with well-known gadget modules. |
 | 17 | Slow on large files (0.04 M opcodes/s): `pickletools` makes a `tell()` system call per opcode on real files. | Benchmark | Memory-mapped input; 4.3x faster. |
 
+## 0.3.0 additions
+
+* `modelgate load` / `load_verified`: scan, hash and load the same in-memory bytes (swap-after-scan test),
+  allow-list loader with the scanner's allow list, size cap, sha256 pinning, container refusal.
+* New scanner finding `memo-bomb` (memo index over 16 million): closes the loader stall found earlier
+  for the verified-load path. 76 tests pass on 3.13 and 3.10; fuzz seeds 41 and 42 (10,000 cases each): 0 missed.
+
 ## Found, not a scanner bug (worth knowing)
 
 * **The loader itself is a DoS target.** A 35-byte input (`LONG_BINPUT` with index ~1.4 billion)

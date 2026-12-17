@@ -389,7 +389,9 @@ class HostileInputTests(unittest.TestCase):
         t = time.time()
         r = self.scan_raw(b"\x80\x04N" + b"r" + struct.pack("<I", 0x52617265) + b".")
         self.assertLess(time.time() - t, 2)
-        self.assertEqual(r.verdict, "no-issues-found")
+        # Cheap for the scanner, but loading it would stall CPython, so it is flagged (v0.3.0).
+        self.assertEqual(r.verdict, "suspicious")
+        self.assertIn("memo-bomb", [f.kind for f in r.findings])
 
     def test_deep_nesting_does_not_recurse(self):
         r = self.scan_raw(b"\x80\x02" + b"]" * 20000 + b".")

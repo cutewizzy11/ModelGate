@@ -1,6 +1,7 @@
-"""Command line: python -m modelgate scan PATH [PATH ...] [options]
+"""Command line: python -m modelgate scan PATH [PATH ...] | load PATH  [options]
 
-Exit codes: 0 nothing found, 1 suspicious, 2 unsafe, 3 usage error or nothing scanned.
+Exit codes: 0 nothing found / loaded, 1 suspicious / refused, 2 unsafe / refused as unsafe,
+3 usage error or nothing scanned.
 """
 import argparse
 import json
@@ -31,10 +32,60 @@ def _paths(args, all_files):
             yield p
 
 
+def _describe(obj):
+    """A short, safe description of a loaded object (never prints a huge or hostile repr)."""
+    kind = type(obj).__module__ + "." + type(obj).__qualname__
+    if isinstance(obj, dict):
+        keys = [clean(k)[:40] for k in list(obj)[:8]]
+        return f"{kind} with {len(obj)} keys, first: {keys}"
+    if isinstance(obj, (list, tuple, set, frozenset)):
+        return f"{kind} with {len(obj)} items"
+    if isinstance(obj, (str, bytes)):
+        return f"{kind} of length {len(obj)}"
+    return kind
+
+
+def _load(ns, allow):
+    from .verified import LoadRefused, load_verified
+    if len(ns.paths) != 1:
+        print("modelgate: load takes exactly one file", file=sys.stderr)
+        return 3
+    path = ns.paths[0]
+    try:
+        obj, rep = load_verified(path, allow=allow, max_bytes=int(ns.max_size * 1024 * 1024),
+                                 expect_sha256=ns.expect_sha256, allow_suspicious=ns.allow_suspicious)
+    except LoadRefused as exc:
+        rep = exc.report
+        if ns.json:
+            print(json.dumps({"modelgate": __version__, "loaded": False, "reason": str(exc),
+                              "report": rep.as_dict() if rep else None}, indent=2))
+        else:
+            print(f"REFUSED  {clean(path)}: {clean(exc)}")
+            for f in (rep.findings if rep else []):
+                print(f"    {f.severity:10} {f.kind:14} @{f.offset}: {clean(f.detail)}")
+        return exc.code
+    if ns.json:
+        print(json.dumps({"modelgate": __version__, "loaded": True, "sha256": rep.sha256,
+                          "verdict": rep.verdict, "object": _describe(obj)}, indent=2))
+    else:
+        print(f"LOADED   {clean(path)}  sha256={rep.sha256}")
+        print(f"    scan: {rep.verdict}; object: {_describe(obj)}")
+    return 0
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="modelgate", description="Static pickle scanner (never unpickles).")
-    ap.add_argument("command", choices=["scan"])
+    ap = argparse.ArgumentParser(
+        prog="modelgate",
+        description="Pickle scanner (never unpickles) and verified loader. "
+                    "'scan' checks files; 'load' scans then loads one file through the allow-list loader.")
+    ap.add_argument("command", choices=["scan", "load"])
     ap.add_argument("paths", nargs="+")
+    ap.add_argument("--max-size", type=float, default=512, metavar="MIB",
+                    help="load: refuse files larger than this many MiB (default 512)")
+    ap.add_argument("--expect-sha256", metavar="HEX",
+                    help="load: refuse unless the file has exactly this sha256")
+    ap.add_argument("--allow-suspicious", action="store_true",
+                    help="load: also load files whose verdict is only 'suspicious' (review findings first)")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--allow", action="append", default=[], metavar="MODULE:NAME",
                     help="extend the allow list (repeatable; MODULE:* allows a whole module)")
@@ -49,6 +100,9 @@ def main(argv=None):
     except ValueError as exc:
         print(f"modelgate: {exc}", file=sys.stderr)
         return 3
+
+    if ns.command == "load":
+        return _load(ns, allow)
 
     reports = []
     for path in _paths(ns.paths, ns.all_files):

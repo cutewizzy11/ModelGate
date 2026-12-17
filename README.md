@@ -6,7 +6,7 @@ A small, dependency-free **defensive** tool for ML model files that use Python's
 - **Safe loader:** an allow-list `Unpickler` that refuses every global not explicitly permitted, so unknown tricks fail closed.
 - **Differential fuzzer:** checks the scanner against CPython's real unpickler (see below).
 
-Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.2.0.
+Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.3.0.
 
 ## Why
 
@@ -41,6 +41,33 @@ print(report.verdict)            # unsafe | suspicious | no-issues-found
 obj = safe_loads(data)           # raises UnpicklingError on any non-allowed global
 ```
 
+## Pre-load check: scan, then load the same bytes
+
+```
+modelgate load model.pkl                       # scan, then load through the allow-list loader
+modelgate load model.pkl --expect-sha256 <hex> # refuse unless it is exactly the file you reviewed
+```
+
+```python
+from modelgate import load_verified, LoadRefused
+try:
+    obj, report = load_verified("model.pkl", expect_sha256="...", max_bytes=200 * 2**20)
+except LoadRefused as e:
+    print(e, e.report)      # nothing was loaded
+```
+
+- The file is read **once**, into memory, with a size cap. Hashing, scanning and loading all use those
+  same bytes, so the file cannot be swapped between the check and the load (there is a test for it).
+- Loading uses the allow-list unpickler with the same allow list the scanner used, so even a scanner
+  miss cannot build a class that is not on the list.
+- `unsafe` is always refused. `suspicious` is refused unless you pass `--allow-suspicious` after
+  reading the findings. A pickle that asks for an absurd memo table (which can stall or exhaust
+  CPython's own loader) is flagged `memo-bomb` and refused.
+- Plain pickle files only. PyTorch zips and `.npy` files are refused with advice: scan them, then load
+  them with that library's own safe mode (`torch.load(..., weights_only=True)`,
+  `numpy.load(..., allow_pickle=False)`). Exit codes: `0` loaded, `1` refused (suspicious), `2` refused (unsafe).
+- It does not limit CPU time or memory while loading. For hostile input, load in a throw-away process or container.
+
 ## How the scanner works
 
 1. Walks opcodes with `pickletools.genops` and runs a **stack simulation** (MARK, memo, DUP,
@@ -62,7 +89,7 @@ obj = safe_loads(data)           # raises UnpicklingError on any non-allowed glo
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **56 unit tests**, passing on Python 3.13 and 3.10.
+- **76 unit tests**, passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.
