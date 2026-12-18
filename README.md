@@ -141,7 +141,7 @@ A policy file is JSON, and unknown keys are an error so a typo cannot silently w
 ```yaml
 - run: python -m modelgate scan models/ --sarif modelgate.sarif --fail-on unsafe
   continue-on-error: true
-- uses: github/codeql-action/upload-sarif@v3     # pin to a commit SHA in real use
+- uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
   with: { sarif_file: modelgate.sarif }
 ```
 
