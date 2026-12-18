@@ -29,7 +29,14 @@ python -m modelgate scan ./models --json
 python -m modelgate scan ./models --fail-on unsafe --allow mypkg.layers:*
 ```
 
-Exit codes: `0` nothing found, `1` suspicious, `2` unsafe, `3` usage error or nothing scanned.
+The other two commands, covered in their own sections below:
+
+```
+python -m modelgate load model.pkl                              # scan, then load the same bytes
+python -m modelgate convert model.pt -o model.safetensors       # PyTorch checkpoint to safetensors, no pickle run
+```
+
+Exit codes for `scan`: `0` nothing found, `1` suspicious, `2` unsafe, `3` usage error or nothing scanned.
 `--fail-on unsafe` makes suspicious results exit 0. Directory scans pick up `.pkl .pickle .pt .pth
 .bin .ckpt .npy .npz` (use `--all-files` for everything). PyTorch zips are opened and every member
 that holds a pickle is scanned. Object-dtype `.npy` files are scanned; numeric ones contain no pickle.
@@ -137,6 +144,55 @@ A policy file is JSON, and unknown keys are an error so a typo cannot silently w
 - uses: github/codeql-action/upload-sarif@v3     # pin to a commit SHA in real use
   with: { sarif_file: modelgate.sarif }
 ```
+
+## How the pieces fit
+
+```mermaid
+flowchart TD
+    user([User]) --> cli["CLI: __main__.py<br/>scan / load / convert"]
+
+    subgraph scanning [Policy and scanning]
+        policy["policy.py<br/>allow list, deny list, presets"]
+        scanner["scanner.py<br/>opcode stack simulation"]
+        policy -- classifies globals --> scanner
+    end
+
+    subgraph loading [Verified loading]
+        verified["verified.py<br/>scan, hash, load the same bytes"]
+        safeload["safeload.py<br/>allow-list unpickler"]
+        verified -- loads same bytes --> safeload
+    end
+
+    subgraph converting [Conversion to safetensors]
+        convert["convert.py"]
+        torchzip["torchzip.py<br/>reads PyTorch zips, never imports torch"]
+        st["safetensors_io.py<br/>validated, atomic writer"]
+        convert --> torchzip
+        convert --> st
+    end
+
+    subgraph reports [Report output]
+        sarif["sarif.py"]
+        text["terminal or JSON report"]
+    end
+
+    cli -- builds policy --> policy
+    cli -- scans paths --> scanner
+    cli -- requests load --> verified
+    cli -- requests convert --> convert
+    cli --> sarif
+    cli --> text
+
+    verified -- scans same bytes --> scanner
+    policy -- limits globals --> safeload
+    torchzip -- scans data.pkl --> scanner
+    sarif -- emits SARIF --> viewer([SARIF viewer])
+    st -- writes --> out[(model.safetensors)]
+```
+
+`load` and `convert` both scan first and refuse `unsafe`. `load` then unpickles the same bytes through
+the allow list; `convert` never unpickles with real classes at all, it only records tensor shapes
+and copies the raw bytes.
 
 ## How the scanner works
 
