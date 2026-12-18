@@ -52,7 +52,7 @@ def _load(ns, allow):
         return 3
     path = ns.paths[0]
     try:
-        obj, rep = load_verified(path, allow=allow, max_bytes=int(ns.max_size * 1024 * 1024),
+        obj, rep = load_verified(path, allow=allow, max_bytes=int((ns.max_size or 512) * 1024 * 1024),
                                  expect_sha256=ns.expect_sha256, allow_suspicious=ns.allow_suspicious)
     except LoadRefused as exc:
         rep = exc.report
@@ -73,15 +73,61 @@ def _load(ns, allow):
     return 0
 
 
+def _convert(ns, allow):
+    from .convert import ConvertError, convert, parse_metadata
+    if len(ns.paths) != 1 or not ns.output:
+        print("modelgate: convert needs one input file and -o OUTPUT.safetensors", file=sys.stderr)
+        return 3
+    try:
+        meta = parse_metadata(ns.metadata)
+    except ValueError as exc:
+        print(f"modelgate: {exc}", file=sys.stderr)
+        return 3
+    src = ns.paths[0]
+    try:
+        res = convert(src, ns.output, allow=allow, allow_suspicious=ns.allow_suspicious, key=ns.key,
+                      metadata=meta, force=ns.force, max_bytes=int((ns.max_size or 8192) * 1024 * 1024))
+    except ConvertError as exc:
+        rep = exc.report
+        if ns.json:
+            print(json.dumps({"modelgate": __version__, "converted": False, "reason": str(exc),
+                              "report": rep.as_dict() if rep else None}, indent=2))
+        else:
+            print(f"REFUSED  {clean(src)}: {clean(exc)}")
+            for f in (rep.findings if rep else []):
+                print(f"    {f.severity:10} {f.kind:14} @{f.offset}: {clean(f.detail)}")
+        return exc.code
+    if ns.json:
+        d = res.as_dict()
+        d["skipped"] = [clean(x) for x in d["skipped"]]
+        print(json.dumps({"modelgate": __version__, "converted": True, "output": ns.output, **d}, indent=2))
+    else:
+        print(f"CONVERTED  {clean(src)} -> {clean(ns.output)}")
+        print(f"    {res.tensors} tensors, {res.data_bytes} bytes of data, source {res.source_format}, scan: {res.scan}")
+        print(f"    source sha256 {res.source_sha256}")
+        print(f"    output sha256 {res.output_sha256}")
+        if res.skipped:
+            shown = ", ".join(clean(x)[:40] for x in res.skipped[:10])
+            more = f" and {len(res.skipped) - 10} more" if len(res.skipped) > 10 else ""
+            print(f"    skipped {len(res.skipped)} non-tensor entries: {shown}{more}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="modelgate",
         description="Pickle scanner (never unpickles) and verified loader. "
                     "'scan' checks files; 'load' scans then loads one file through the allow-list loader.")
-    ap.add_argument("command", choices=["scan", "load"])
+    ap.add_argument("command", choices=["scan", "load", "convert"])
     ap.add_argument("paths", nargs="+")
-    ap.add_argument("--max-size", type=float, default=512, metavar="MIB",
-                    help="load: refuse files larger than this many MiB (default 512)")
+    ap.add_argument("--max-size", type=float, default=None, metavar="MIB",
+                    help="load: refuse files larger than this many MiB (default 512); "
+                         "convert: refuse checkpoints with more tensor data than this (default 8192)")
+    ap.add_argument("-o", "--output", metavar="FILE", help="convert: the .safetensors file to write")
+    ap.add_argument("--key", metavar="NAME", help="convert: take the tensors from this entry of the checkpoint dict")
+    ap.add_argument("--metadata", action="append", default=[], metavar="KEY=VALUE",
+                    help="convert: add a metadata entry to the safetensors header (repeatable)")
+    ap.add_argument("--force", action="store_true", help="convert: overwrite an existing output file")
     ap.add_argument("--expect-sha256", metavar="HEX",
                     help="load: refuse unless the file has exactly this sha256")
     ap.add_argument("--allow-suspicious", action="store_true",
@@ -112,6 +158,8 @@ def main(argv=None):
 
     if ns.command == "load":
         return _load(ns, allow)
+    if ns.command == "convert":
+        return _convert(ns, allow)
 
     reports = []
     for path in _paths(ns.paths, ns.all_files):

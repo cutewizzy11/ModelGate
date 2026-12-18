@@ -88,6 +88,24 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   so this can only wrongly flag a *corrupt* file that happens to contain such a string.
 * The best verdict is `no-issues-found`, never "safe".
 
+## 0.5.0 additions: the safetensors converter
+
+* `modelgate convert` (modules `convert`, `torchzip`, `safetensors_io`) reads PyTorch zip checkpoints
+  without importing torch or running pickle code, and writes safetensors.
+* **Bug found by the new mutation fuzz, fixed:** `--allow-suspicious` let a `memo-bomb` finding through
+  to CPython's loader, which stalled for about 240 s on a 100-byte input (one case in 400 mutated
+  checkpoints). The same hole existed in `load --allow-suspicious` since 0.3.0. A memo-bomb is now
+  a hard refusal that no flag overrides, in both paths, with regression tests.
+* Checked: 30 tests with real torch 2.16 and the official safetensors loader (dtypes, scalars, empty,
+  transposed and strided views, nested state dicts, a real malicious `torch.save` file); 400-case
+  mutation fuzz of `data.pkl`, where the only allowed outcomes are a clean refusal or a valid file;
+  output is atomic and read back; the converter was confirmed not to import torch.
+* Design choices: the allow-list in the converter is fixed in code, not taken from the policy;
+  zip members are never extracted to disk (no path traversal surface); storage keys must be digits.
+* Not covered: pure-Python copying of non-contiguous tensors is slow above a few million elements
+  (capped at 20M, then refused); a view with stride 0 can expand a tiny checkpoint into a large output,
+  bounded only by `--max-size`.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

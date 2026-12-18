@@ -73,6 +73,11 @@ def verify_bytes(data, source="<bytes>", allow=None, expect_sha256=None, allow_s
     report = scan_bytes(data, source=source, allow=allow)
     if report.verdict == "unsafe":
         raise LoadRefused("scan verdict: unsafe", report, code=2)
+    if any(f.kind == "memo-bomb" for f in report.findings):
+        # A resource trap, not a judgment call: CPython's loader stalls for minutes on it, so
+        # allow_suspicious cannot override this.
+        raise LoadRefused("scan found a memo-bomb (a huge memo index that stalls the loader); "
+                          "this cannot be overridden", report, code=1)
     if report.verdict == "suspicious" and not allow_suspicious:
         raise LoadRefused("scan verdict: suspicious (use allow_suspicious=True only if you have "
                           "reviewed the findings)", report, code=1)

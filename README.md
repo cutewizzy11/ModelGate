@@ -6,7 +6,7 @@ A small, dependency-free **defensive** tool for ML model files that use Python's
 - **Safe loader:** an allow-list `Unpickler` that refuses every global not explicitly permitted, so unknown tricks fail closed.
 - **Differential fuzzer:** checks the scanner against CPython's real unpickler (see below).
 
-Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.4.1.
+Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.5.0.
 
 ## Why
 
@@ -63,10 +63,50 @@ except LoadRefused as e:
 - `unsafe` is always refused. `suspicious` is refused unless you pass `--allow-suspicious` after
   reading the findings. A pickle that asks for an absurd memo table (which can stall or exhaust
   CPython's own loader) is flagged `memo-bomb` and refused.
-- Plain pickle files only. PyTorch zips and `.npy` files are refused with advice: scan them, then load
-  them with that library's own safe mode (`torch.load(..., weights_only=True)`,
-  `numpy.load(..., allow_pickle=False)`). Exit codes: `0` loaded, `1` refused (suspicious), `2` refused (unsafe).
+- Plain pickle files only. PyTorch zips and `.npy` files are refused by `load`; to use a PyTorch
+  checkpoint without ever running its pickle, convert it (next section). Exit codes: `0` loaded, `1` refused (suspicious), `2` refused (unsafe).
 - It does not limit CPU time or memory while loading. For hostile input, load in a throw-away process or container.
+
+## Convert to safetensors
+
+```
+modelgate convert model.pt -o model.safetensors
+```
+
+[safetensors](https://github.com/huggingface/safetensors) cannot hold code, so converting a checkpoint
+removes the pickle risk for good. Most converters run `torch.load` first, which is the dangerous step.
+This one never imports torch and never runs anything from the file:
+
+1. It reads the PyTorch zip, scans the exact `data.pkl` bytes with the ModelGate scanner and refuses
+   `unsafe` (exit 2).
+2. It parses those same bytes with an unpickler that knows only a short fixed list of names (the tensor
+   rebuild helpers and storage types) and swaps them for inert stand-ins that just record shape,
+   stride, offset and dtype. Any other global is refused, even if you widened the allow list.
+3. It checks every number (non-negative sizes, a tensor must stay inside its storage, storage sizes
+   must match what the pickle declared), reads the raw storage bytes, and writes the file.
+4. The output is written to a temporary file, read back, checked against checksums taken while writing,
+   and only then moved into place. A failure leaves nothing behind and never touches an existing file.
+
+The header records `converted_by` and the sha256 of the source, so you can trace a `.safetensors`
+file back to the checkpoint it came from. Output is validated against the format rules
+(contiguous offsets, sizes that match shape and dtype) and is read back by the official library in the tests.
+
+| Option | Meaning |
+|---|---|
+| `-o FILE` | the file to write (required; refuses to overwrite without `--force`) |
+| `--key NAME` | take the tensors from this entry of the checkpoint (otherwise `state_dict` / `model_state_dict` / `model` is picked automatically) |
+| `--metadata K=V` | add a string entry to the header (repeatable) |
+| `--max-size MIB` | refuse checkpoints with more tensor data than this (default 8192) |
+| `--json` | machine-readable result |
+
+Also converts a plain pickle holding a dict of NumPy arrays (needs numpy; loaded through the allow-list
+loader). Non-tensor entries (epoch counters, optimizer state) are skipped and listed. Exit codes match
+`load`: `0` converted, `1` refused, `2` refused as unsafe, `3` usage error. Python API:
+`modelgate.convert(src, dst)`.
+
+Limits: legacy non-zip `.pt` files and big-endian checkpoints are refused; complex dtypes and
+quantised tensor types are not supported; tied or shared weights are written as separate copies.
+A `memo-bomb` finding is always refused, even with `--allow-suspicious`.
 
 ## Policies, presets and SARIF
 
@@ -119,7 +159,7 @@ A policy file is JSON, and unknown keys are an error so a typo cannot silently w
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **99 unit tests**, passing on Python 3.13 and 3.10.
+- **131 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.
@@ -150,7 +190,6 @@ data is never parsed (a 200 MB archive scans in about 1.3 s).
 
 - Re-run the benchmark on a real corpus of Hugging Face checkpoints and with evasion samples from published research.
 - Measure false positives on a sample of real Hugging Face checkpoints.
-- Run the CI workflow on GitHub (written, never run).
 
 ## Licence
 
