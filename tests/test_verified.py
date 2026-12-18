@@ -196,5 +196,25 @@ class LoadCliTests(Base):
         self.assertEqual(self.cli("scan", p)[0], 2)
 
 
+class ReadCappedMemoryTest(unittest.TestCase):
+    def test_small_file_does_not_allocate_the_cap(self):
+        """Regression: read(max_bytes + 1) allocated the full cap (GBs) for a tiny or garbage file."""
+        import tempfile
+        import tracemalloc
+        from modelgate.verified import _read_capped
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "tiny.bin")
+            with open(path, "wb") as fh:
+                fh.write(b"x" * 100)
+            tracemalloc.start()
+            try:
+                data = _read_capped(path, 1 << 33)
+                peak = tracemalloc.get_traced_memory()[1]
+            finally:
+                tracemalloc.stop()
+            self.assertEqual(len(data), 100)
+            self.assertLess(peak, 5_000_000)
+
+
 if __name__ == "__main__":
     unittest.main()

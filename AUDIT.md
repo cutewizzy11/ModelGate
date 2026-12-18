@@ -106,6 +106,10 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   (capped at 20M, then refused); a view with stride 0 can expand a tiny checkpoint into a large output,
   bounded only by `--max-size`.
 
+* **Found by the converter benchmark, fixed after 0.5.1:** `_read_capped` called `read(max_bytes + 1)`, which
+  allocates the whole size cap up front: about 2 GB of memory to refuse an empty file in `convert` (8 GiB cap)
+  and 512 MiB per call in `load`. It now reads only the file's real size. Regression test added.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

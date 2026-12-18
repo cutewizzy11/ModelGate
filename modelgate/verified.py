@@ -52,7 +52,9 @@ def _read_capped(path, max_bytes):
             size = os.fstat(fh.fileno()).st_size
             if size > max_bytes:
                 raise LoadRefused(f"file is {size} bytes, over the {max_bytes} byte limit")
-            data = fh.read(max_bytes + 1)         # +1 catches a file that grew while we read
+            # Read the real size (+1 catches a file that grew while we read). Asking read() for
+            # max_bytes + 1 would allocate the whole cap up front, even for a tiny file.
+            data = fh.read(min(size, max_bytes) + 1)
     except OSError as exc:
         raise LoadRefused(f"cannot read file: {exc.strerror or exc}") from exc
     if len(data) > max_bytes:

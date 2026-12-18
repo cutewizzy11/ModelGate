@@ -91,3 +91,49 @@ bench/bin/python benchmark/run_bench.py --bindir bench/bin
 
 `tests/test_benchmark_corpus.py` checks that ModelGate flags every malicious sample, passes the plain
 benign ones and never crashes on the malformed ones, so the ModelGate column cannot silently drift.
+
+---
+
+# Converter benchmark: `modelgate convert` vs `torch.load(weights_only=True)` + `save_file`
+
+Run on ModelGate 0.5.1, torch 2.16 (CPU), safetensors 0.8.0, Python 3.13, Windows, 4 CPUs.
+Full tables: [`benchmark/CONVERT-RESULTS.md`](benchmark/CONVERT-RESULTS.md), raw data in
+`benchmark/convert-results.json`, harness in `benchmark/convert_bench.py`
+(`PYTHONPATH=. python benchmark/convert_bench.py`; needs torch, safetensors, psutil).
+
+The comparison is with the route most people use to get to safetensors, not with the unsafe
+`torch.load(weights_only=False)`. That loader runs whatever a checkpoint says, so the malicious files
+were never given to it. Every payload is a harmless textbook one (`echo`, `1+1`, `pass`).
+
+| | ModelGate | torch + save_file |
+|---|---|---|
+| Benign checkpoints converted bit-exactly (7: dtypes, views, shared weights, optimizer state...) | 7 | 7 |
+| Malicious checkpoints refused with nothing written (8) | 8 | 8 |
+| Malformed or crafted checkpoints: clean refusal (17) | 17 | 15 |
+| Unclean outcomes (crash, timeout, killed, invalid output) | 0 | 0 |
+
+**Where they differ**
+
+- *Zero-stride "expand" tensor* (a 24-byte checkpoint declaring a 128-million-element view): torch
+  materialises it, a 512 MB output and 712 MB of memory; ModelGate refuses.
+- *40-dimension tensor*: torch converts it; ModelGate refuses anything over 16 dimensions. This is
+  a limit of ModelGate, not a defence: no real model needs it.
+- *Speed on large checkpoints, ModelGate is slower*: 16.4 s vs 10.9 s for 512 MB as 8 tensors, and
+  16.0 s vs 9.9 s for one 512 MB tensor. It reads the source for a hash, checks every zip member,
+  hashes each tensor while writing, then reads the output back twice to verify it. That is a deliberate
+  trade for a verified, atomic write, and there is room to cut it.
+- *Memory on one huge tensor*: ModelGate peaked at 1048 MB for a single 512 MB tensor (it holds the
+  storage and a copy of the slice) against 712 MB; with 8 smaller tensors it used 280 MB against 711 MB.
+- *Startup*: importing torch and safetensors costs about 6.8 s on this machine, ModelGate starts in
+  0.7 s. That is why ModelGate wins on small files (64 MB: 2.8 s vs 7.6 s). It is startup, not
+  conversion speed.
+
+**Limits.** Seven benign checkpoints, all small except the speed cases; one machine, one run of 3
+repeats; torch's CPU build; no evasion techniques in the hostile set; the unsafe baseline was
+deliberately not run. Passing the hostile set shows the converter handles textbook payloads, not that
+it is unbreakable.
+
+**A bug the benchmark found.** Converting an empty or garbage file peaked at about 2 GB of memory
+before refusing. `fh.read(max_bytes + 1)` allocates the whole size cap up front, even for a tiny file;
+the same pattern was in `load` (512 MiB per call). Fixed by reading only the file's real size, with a
+regression test. Released versions up to 0.5.1 contain it.
