@@ -6,7 +6,7 @@ A small, dependency-free **defensive** tool for ML model files that use Python's
 - **Safe loader:** an allow-list `Unpickler` that refuses every global not explicitly permitted, so unknown tricks fail closed.
 - **Differential fuzzer:** checks the scanner against CPython's real unpickler (see below).
 
-Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.5.1.
+Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.5.2.
 
 ## Why
 
