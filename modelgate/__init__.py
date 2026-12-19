@@ -1,4 +1,4 @@
-__version__ = "0.5.2"      # defined first: submodules import it
+__version__ = "0.5.3"      # defined first: submodules import it
 
 from .scanner import scan_bytes, scan_file, Report, Finding
 from .safeload import safe_load, safe_loads, RestrictedUnpickler
