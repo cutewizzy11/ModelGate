@@ -236,7 +236,7 @@ class TorchCheckpoint:
         data = self._storage_bytes(t.storage)
         if is_contiguous(t.shape, t.stride):
             start = t.offset * isz
-            return data[start:start + n * isz]
+            return memoryview(data)[start:start + n * isz]      # a view, not a copy
         if n > MAX_GATHER_ELEMENTS:
             raise CheckpointError("a non-contiguous tensor is too large to copy; save it with .contiguous() first")
         out = bytearray()

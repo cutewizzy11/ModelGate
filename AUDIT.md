@@ -110,6 +110,13 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   allocates the whole size cap up front: about 2 GB of memory to refuse an empty file in `convert` (8 GiB cap)
   and 512 MiB per call in `load`. It now reads only the file's real size. Regression test added.
 
+* **Converter speed pass, after 0.5.1:** the output is now hashed on a worker thread while it is written and
+  read back once (one sha256 over exactly the bytes sent to disk, compared with the digest taken while
+  writing) instead of per tensor plus whole file; tensor data is passed as memoryviews, not copies.
+  Same guarantees: structural validation, atomic rename, nothing left behind on failure. New tests
+  corrupt the read-back (flipped, short and extra byte) and check the returned digest. Peak memory
+  on a single 512 MB tensor halved.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

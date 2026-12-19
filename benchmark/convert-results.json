@@ -13,15 +13,15 @@
    "case": "linear_state_dict",
    "tool": "modelgate",
    "outcome": "converted",
-   "seconds": 0.92,
-   "peak_mb": 23
+   "seconds": 0.74,
+   "peak_mb": 24
   },
   {
    "bucket": "benign",
    "case": "linear_state_dict",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 12.71,
+   "seconds": 11.65,
    "peak_mb": 199
   },
   {
@@ -29,7 +29,7 @@
    "case": "many_dtypes",
    "tool": "modelgate",
    "outcome": "converted",
-   "seconds": 0.95,
+   "seconds": 0.76,
    "peak_mb": 24
   },
   {
@@ -37,7 +37,7 @@
    "case": "many_dtypes",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 12.47,
+   "seconds": 12.76,
    "peak_mb": 199
   },
   {
@@ -45,7 +45,7 @@
    "case": "scalar_and_empty",
    "tool": "modelgate",
    "outcome": "converted",
-   "seconds": 0.94,
+   "seconds": 1.05,
    "peak_mb": 24
   },
   {
@@ -53,7 +53,7 @@
    "case": "scalar_and_empty",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 12.44,
+   "seconds": 14.2,
    "peak_mb": 199
   },
   {
@@ -61,23 +61,23 @@
    "case": "views_and_strides",
    "tool": "modelgate",
    "outcome": "converted",
-   "seconds": 0.9,
-   "peak_mb": 23
+   "seconds": 0.61,
+   "peak_mb": 24
   },
   {
    "bucket": "benign",
    "case": "views_and_strides",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 16.68,
-   "peak_mb": 199
+   "seconds": 17.01,
+   "peak_mb": 200
   },
   {
    "bucket": "benign",
    "case": "training_checkpoint",
    "tool": "modelgate",
    "outcome": "converted",
-   "seconds": 0.86,
+   "seconds": 1.29,
    "peak_mb": 24
   },
   {
@@ -85,7 +85,7 @@
    "case": "training_checkpoint",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 11.76,
+   "seconds": 15.06,
    "peak_mb": 199
   },
   {
@@ -93,31 +93,31 @@
    "case": "shared_weights",
    "tool": "modelgate",
    "outcome": "converted",
-   "seconds": 0.9,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "benign",
-   "case": "shared_weights",
-   "tool": "torch_safe",
-   "outcome": "converted",
-   "seconds": 13.41,
-   "peak_mb": 199
-  },
-  {
-   "bucket": "benign",
-   "case": "wide_names",
-   "tool": "modelgate",
-   "outcome": "converted",
-   "seconds": 0.99,
+   "seconds": 0.6,
    "peak_mb": 24
   },
   {
    "bucket": "benign",
+   "case": "shared_weights",
+   "tool": "torch_safe",
+   "outcome": "converted",
+   "seconds": 11.2,
+   "peak_mb": 199
+  },
+  {
+   "bucket": "benign",
+   "case": "wide_names",
+   "tool": "modelgate",
+   "outcome": "converted",
+   "seconds": 1.14,
+   "peak_mb": 25
+  },
+  {
+   "bucket": "benign",
    "case": "wide_names",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 14.1,
+   "seconds": 7.83,
    "peak_mb": 200
   },
   {
@@ -125,15 +125,15 @@
    "case": "trojan_os_system",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.98,
-   "peak_mb": 23
+   "seconds": 1.38,
+   "peak_mb": 24
   },
   {
    "bucket": "hostile",
    "case": "trojan_os_system",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 14.22,
+   "seconds": 10.33,
    "peak_mb": 199
   },
   {
@@ -141,15 +141,15 @@
    "case": "trojan_subprocess_call",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.88,
-   "peak_mb": 23
+   "seconds": 1.23,
+   "peak_mb": 24
   },
   {
    "bucket": "hostile",
    "case": "trojan_subprocess_call",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 20.76,
+   "seconds": 10.72,
    "peak_mb": 199
   },
   {
@@ -157,191 +157,191 @@
    "case": "trojan_builtin_eval",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.91,
-   "peak_mb": 23
+   "seconds": 1.26,
+   "peak_mb": 24
   },
   {
    "bucket": "hostile",
    "case": "trojan_builtin_eval",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 14.26,
+   "seconds": 9.83,
    "peak_mb": 199
   },
   {
    "bucket": "hostile",
    "case": "trojan_builtin_exec",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 0.55,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "hostile",
+   "case": "trojan_builtin_exec",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 8.91,
+   "peak_mb": 199
+  },
+  {
+   "bucket": "hostile",
+   "case": "trojan_builtin_import",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 0.95,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "hostile",
+   "case": "trojan_builtin_import",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 8.59,
+   "peak_mb": 199
+  },
+  {
+   "bucket": "hostile",
+   "case": "trojan_nested_in_state_dict",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 1.11,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "hostile",
+   "case": "trojan_nested_in_state_dict",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 16.5,
+   "peak_mb": 199
+  },
+  {
+   "bucket": "hostile",
+   "case": "trojan_only_payload",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 1.22,
+   "peak_mb": 25
+  },
+  {
+   "bucket": "hostile",
+   "case": "trojan_only_payload",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 18.17,
+   "peak_mb": 199
+  },
+  {
+   "bucket": "hostile",
+   "case": "handwritten_posix_system",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 1.04,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "hostile",
+   "case": "handwritten_posix_system",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 22.3,
+   "peak_mb": 199
+  },
+  {
+   "bucket": "malformed",
+   "case": "truncated_half",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 1.12,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "malformed",
+   "case": "truncated_half",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 11.06,
+   "peak_mb": 198
+  },
+  {
+   "bucket": "malformed",
+   "case": "truncated_tail",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 1.16,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "malformed",
+   "case": "truncated_tail",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 12.17,
+   "peak_mb": 198
+  },
+  {
+   "bucket": "malformed",
+   "case": "empty_file",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 0.93,
+   "peak_mb": 32
+  },
+  {
+   "bucket": "malformed",
+   "case": "empty_file",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 19.97,
+   "peak_mb": 198
+  },
+  {
+   "bucket": "malformed",
+   "case": "random_bytes",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 1.54,
+   "peak_mb": 32
+  },
+  {
+   "bucket": "malformed",
+   "case": "random_bytes",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 10.6,
+   "peak_mb": 198
+  },
+  {
+   "bucket": "malformed",
+   "case": "zeros",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 4.55,
+   "peak_mb": 32
+  },
+  {
+   "bucket": "malformed",
+   "case": "zeros",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 11.2,
+   "peak_mb": 198
+  },
+  {
+   "bucket": "malformed",
+   "case": "plain_pickle_dict",
    "tool": "modelgate",
    "outcome": "refused",
    "seconds": 1.15,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "hostile",
-   "case": "trojan_builtin_exec",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 13.72,
-   "peak_mb": 199
-  },
-  {
-   "bucket": "hostile",
-   "case": "trojan_builtin_import",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.91,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "hostile",
-   "case": "trojan_builtin_import",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 12.37,
-   "peak_mb": 199
-  },
-  {
-   "bucket": "hostile",
-   "case": "trojan_nested_in_state_dict",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.9,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "hostile",
-   "case": "trojan_nested_in_state_dict",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 12.69,
-   "peak_mb": 199
-  },
-  {
-   "bucket": "hostile",
-   "case": "trojan_only_payload",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 1.18,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "hostile",
-   "case": "trojan_only_payload",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 13.68,
-   "peak_mb": 198
-  },
-  {
-   "bucket": "hostile",
-   "case": "handwritten_posix_system",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.89,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "hostile",
-   "case": "handwritten_posix_system",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 12.75,
-   "peak_mb": 199
-  },
-  {
-   "bucket": "malformed",
-   "case": "truncated_half",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.88,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "malformed",
-   "case": "truncated_half",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 11.16,
-   "peak_mb": 198
-  },
-  {
-   "bucket": "malformed",
-   "case": "truncated_tail",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.77,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "malformed",
-   "case": "truncated_tail",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 12.18,
-   "peak_mb": 199
-  },
-  {
-   "bucket": "malformed",
-   "case": "empty_file",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 1.36,
-   "peak_mb": 31
-  },
-  {
-   "bucket": "malformed",
-   "case": "empty_file",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 8.87,
-   "peak_mb": 198
-  },
-  {
-   "bucket": "malformed",
-   "case": "random_bytes",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.94,
-   "peak_mb": 31
-  },
-  {
-   "bucket": "malformed",
-   "case": "random_bytes",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 7.92,
-   "peak_mb": 198
-  },
-  {
-   "bucket": "malformed",
-   "case": "zeros",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 1.09,
-   "peak_mb": 31
-  },
-  {
-   "bucket": "malformed",
-   "case": "zeros",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 7.65,
-   "peak_mb": 198
-  },
-  {
-   "bucket": "malformed",
-   "case": "plain_pickle_dict",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.92,
-   "peak_mb": 31
+   "peak_mb": 32
   },
   {
    "bucket": "malformed",
    "case": "plain_pickle_dict",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 7.46,
+   "seconds": 8.08,
    "peak_mb": 199
   },
   {
@@ -349,7 +349,7 @@
    "case": "data_pkl_corrupt",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.65,
+   "seconds": 1.35,
    "peak_mb": 24
   },
   {
@@ -357,7 +357,7 @@
    "case": "data_pkl_corrupt",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 8.03,
+   "seconds": 10.5,
    "peak_mb": 198
   },
   {
@@ -365,7 +365,7 @@
    "case": "storage_missing",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.63,
+   "seconds": 0.6,
    "peak_mb": 24
   },
   {
@@ -373,55 +373,55 @@
    "case": "storage_missing",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 7.55,
-   "peak_mb": 198
-  },
-  {
-   "bucket": "malformed",
-   "case": "storage_too_short",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.62,
-   "peak_mb": 24
-  },
-  {
-   "bucket": "malformed",
-   "case": "storage_too_short",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 8.46,
-   "peak_mb": 198
-  },
-  {
-   "bucket": "malformed",
-   "case": "storage_too_long",
-   "tool": "modelgate",
-   "outcome": "refused",
-   "seconds": 0.69,
-   "peak_mb": 23
-  },
-  {
-   "bucket": "malformed",
-   "case": "storage_too_long",
-   "tool": "torch_safe",
-   "outcome": "refused",
-   "seconds": 7.61,
+   "seconds": 6.72,
    "peak_mb": 199
   },
   {
    "bucket": "malformed",
+   "case": "storage_too_short",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 0.66,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "malformed",
+   "case": "storage_too_short",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 6.04,
+   "peak_mb": 199
+  },
+  {
+   "bucket": "malformed",
+   "case": "storage_too_long",
+   "tool": "modelgate",
+   "outcome": "refused",
+   "seconds": 0.56,
+   "peak_mb": 24
+  },
+  {
+   "bucket": "malformed",
+   "case": "storage_too_long",
+   "tool": "torch_safe",
+   "outcome": "refused",
+   "seconds": 6.05,
+   "peak_mb": 200
+  },
+  {
+   "bucket": "malformed",
    "case": "two_data_pkls",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.63,
-   "peak_mb": 23
+   "seconds": 0.72,
+   "peak_mb": 24
   },
   {
    "bucket": "malformed",
    "case": "two_data_pkls",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 7.57,
+   "seconds": 8.04,
    "peak_mb": 199
   },
   {
@@ -429,8 +429,8 @@
    "case": "shape_past_storage",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 2.91,
-   "peak_mb": 23
+   "seconds": 2.13,
+   "peak_mb": 24
   },
   {
    "bucket": "malformed",
@@ -438,46 +438,46 @@
    "tool": "torch_safe",
    "outcome": "refused",
    "seconds": 11.81,
-   "peak_mb": 200
+   "peak_mb": 199
   },
   {
    "bucket": "malformed",
    "case": "negative_shape",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.86,
-   "peak_mb": 23
+   "seconds": 1.04,
+   "peak_mb": 24
   },
   {
    "bucket": "malformed",
    "case": "negative_shape",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 9.39,
-   "peak_mb": 200
+   "seconds": 12.4,
+   "peak_mb": 199
   },
   {
    "bucket": "malformed",
    "case": "negative_offset",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.66,
-   "peak_mb": 23
+   "seconds": 1.2,
+   "peak_mb": 24
   },
   {
    "bucket": "malformed",
    "case": "negative_offset",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 9.25,
-   "peak_mb": 200
+   "seconds": 16.29,
+   "peak_mb": 199
   },
   {
    "bucket": "malformed",
    "case": "too_many_dims",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.63,
+   "seconds": 1.14,
    "peak_mb": 24
   },
   {
@@ -485,7 +485,7 @@
    "case": "too_many_dims",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 8.42,
+   "seconds": 12.87,
    "peak_mb": 199
   },
   {
@@ -493,15 +493,15 @@
    "case": "memo_bomb_in_data_pkl",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.63,
-   "peak_mb": 23
+   "seconds": 0.71,
+   "peak_mb": 24
   },
   {
    "bucket": "malformed",
    "case": "memo_bomb_in_data_pkl",
    "tool": "torch_safe",
    "outcome": "refused",
-   "seconds": 7.31,
+   "seconds": 8.64,
    "peak_mb": 198
   },
   {
@@ -509,16 +509,16 @@
    "case": "stride_zero_expand_128M",
    "tool": "modelgate",
    "outcome": "refused",
-   "seconds": 0.63,
-   "peak_mb": 23
+   "seconds": 0.85,
+   "peak_mb": 24
   },
   {
    "bucket": "malformed",
    "case": "stride_zero_expand_128M",
    "tool": "torch_safe",
    "outcome": "converted",
-   "seconds": 10.02,
-   "peak_mb": 711
+   "seconds": 16.87,
+   "peak_mb": 712
   }
  ],
  "speed": [
@@ -526,15 +526,15 @@
    "case": "64MB_as_64_tensors",
    "tool": "modelgate",
    "size_mb": 64,
-   "median_s": 2.82,
-   "peak_mb": 29,
+   "median_s": 2.58,
+   "peak_mb": 43,
    "all_valid": true
   },
   {
    "case": "64MB_as_64_tensors",
    "tool": "torch_safe",
    "size_mb": 64,
-   "median_s": 7.62,
+   "median_s": 14.58,
    "peak_mb": 264,
    "all_valid": true
   },
@@ -542,7 +542,7 @@
    "case": "512MB_as_8_tensors",
    "tool": "modelgate",
    "size_mb": 512,
-   "median_s": 16.37,
+   "median_s": 12.26,
    "peak_mb": 280,
    "all_valid": true
   },
@@ -550,23 +550,23 @@
    "case": "512MB_as_8_tensors",
    "tool": "torch_safe",
    "size_mb": 512,
-   "median_s": 10.92,
-   "peak_mb": 711,
+   "median_s": 9.67,
+   "peak_mb": 712,
    "all_valid": true
   },
   {
    "case": "512MB_single_tensor",
    "tool": "modelgate",
    "size_mb": 512,
-   "median_s": 15.96,
-   "peak_mb": 1048,
+   "median_s": 14.77,
+   "peak_mb": 552,
    "all_valid": true
   },
   {
    "case": "512MB_single_tensor",
    "tool": "torch_safe",
    "size_mb": 512,
-   "median_s": 9.93,
+   "median_s": 13.97,
    "peak_mb": 712,
    "all_valid": true
   }

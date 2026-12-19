@@ -13,6 +13,7 @@ import math
 import os
 import struct
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 DTYPES = {  # dtype name -> bytes per element
     "BOOL": 1, "U8": 1, "I8": 1, "F8_E5M2": 1, "F8_E4M3": 1,
@@ -120,12 +121,41 @@ def read_header(path):
     return header, data_start, size
 
 
+CHUNK = 8 * 1024 * 1024
+
+
+def _verify_written(path, expected_digest, expected_size):
+    """Read `path` back once and compare its sha256 with the digest of the bytes we sent to write().
+
+    Reading and hashing overlap: hashlib releases the GIL, so a worker hashes one chunk while the
+    next is read. Any flipped byte, short write or stray byte changes the digest.
+    """
+    digest = hashlib.sha256()
+    total = 0
+    with open(path, "rb") as fh, ThreadPoolExecutor(max_workers=1) as pool:
+        pending = None
+        while True:
+            chunk = fh.read(CHUNK)
+            if not chunk:
+                break
+            total += len(chunk)
+            if pending is not None:
+                pending.result()
+            pending = pool.submit(digest.update, chunk)
+        if pending is not None:
+            pending.result()
+    if total != expected_size or digest.hexdigest() != expected_digest:
+        raise SafetensorsError("read-back check failed: the written file does not match what was sent to disk")
+    return digest.hexdigest()
+
+
 def write_safetensors(path, specs, get_bytes, metadata=None, force=False):
     """Write specs {name: (dtype, shape)} to `path`, taking each tensor's bytes from get_bytes(name).
 
-    The file is written to a temporary file next to `path`, read back and verified against
-    checksums taken while writing, and only then moved into place. On any failure nothing is left
-    behind and an existing file is untouched. Returns (sha256 of the file, total data bytes).
+    get_bytes may return bytes or a memoryview (no copy is made). The file is written to a temporary
+    file next to `path`, structurally validated, read back once and compared with a sha256 taken
+    while writing, and only then moved into place. On any failure nothing is left behind and an
+    existing file is untouched. Returns (sha256 of the file, total data bytes).
     """
     order, entries, total = plan_layout(specs)
     header = build_header(entries, metadata)
@@ -134,32 +164,31 @@ def write_safetensors(path, specs, get_bytes, metadata=None, force=False):
     directory = os.path.dirname(os.path.abspath(path))
     fd, tmp = tempfile.mkstemp(dir=directory, prefix=".modelgate-", suffix=".tmp")
     try:
-        sums = {}
-        with os.fdopen(fd, "wb") as out:
-            out.write(struct.pack("<Q", len(header)))
-            out.write(header)
+        digest = hashlib.sha256()
+        prefix = struct.pack("<Q", len(header)) + header
+        written = len(prefix)
+        with os.fdopen(fd, "wb") as out, ThreadPoolExecutor(max_workers=1) as pool:
+            out.write(prefix)
+            digest.update(prefix)
+            pending = None
             for name in order:
                 data = get_bytes(name)
                 want = entries[name]["data_offsets"][1] - entries[name]["data_offsets"][0]
                 if len(data) != want:
                     raise SafetensorsError(f"tensor {name!r}: produced {len(data)} bytes, expected {want}")
-                sums[name] = hashlib.sha256(data).hexdigest()
+                if pending is not None:          # at most one tensor's hash in flight, so memory stays bounded
+                    pending.result()
+                pending = pool.submit(digest.update, data)
                 out.write(data)
+                written += len(data)
+            if pending is not None:
+                pending.result()
             out.flush()
             os.fsync(out.fileno())
-        # Read back and compare, so a bad disk or a bug cannot ship a corrupt file.
-        read_back, data_start, _ = read_header(tmp)
-        digest = hashlib.sha256()
-        with open(tmp, "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b""):
-                digest.update(chunk)
-            for name in order:
-                begin, end = read_back[name]["data_offsets"]
-                fh.seek(data_start + begin)
-                if hashlib.sha256(fh.read(end - begin)).hexdigest() != sums[name]:
-                    raise SafetensorsError(f"read-back check failed for tensor {name!r}")
+        read_header(tmp)                          # structural validation of what is on disk
+        final = _verify_written(tmp, digest.hexdigest(), written)
         os.replace(tmp, path)
-        return digest.hexdigest(), total
+        return final, total
     except BaseException:
         try:
             os.remove(tmp)

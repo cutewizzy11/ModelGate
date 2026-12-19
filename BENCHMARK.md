@@ -96,7 +96,7 @@ benign ones and never crashes on the malformed ones, so the ModelGate column can
 
 # Converter benchmark: `modelgate convert` vs `torch.load(weights_only=True)` + `save_file`
 
-Run on ModelGate 0.5.1, torch 2.16 (CPU), safetensors 0.8.0, Python 3.13, Windows, 4 CPUs.
+Run on ModelGate 0.5.1 plus the unreleased fixes that follow it (read-cap and speed), torch 2.16 (CPU), safetensors 0.8.0, Python 3.13, Windows, 4 CPUs.
 Full tables: [`benchmark/CONVERT-RESULTS.md`](benchmark/CONVERT-RESULTS.md), raw data in
 `benchmark/convert-results.json`, harness in `benchmark/convert_bench.py`
 (`PYTHONPATH=. python benchmark/convert_bench.py`; needs torch, safetensors, psutil).
@@ -118,12 +118,16 @@ were never given to it. Every payload is a harmless textbook one (`echo`, `1+1`,
   materialises it, a 512 MB output and 712 MB of memory; ModelGate refuses.
 - *40-dimension tensor*: torch converts it; ModelGate refuses anything over 16 dimensions. This is
   a limit of ModelGate, not a defence: no real model needs it.
-- *Speed on large checkpoints, ModelGate is slower*: 16.4 s vs 10.9 s for 512 MB as 8 tensors, and
-  16.0 s vs 9.9 s for one 512 MB tensor. It reads the source for a hash, checks every zip member,
-  hashes each tensor while writing, then reads the output back twice to verify it. That is a deliberate
-  trade for a verified, atomic write, and there is room to cut it.
-- *Memory on one huge tensor*: ModelGate peaked at 1048 MB for a single 512 MB tensor (it holds the
-  storage and a copy of the slice) against 712 MB; with 8 smaller tensors it used 280 MB against 711 MB.
+- *Speed on large checkpoints, ModelGate is still a little slower*. 512 MB as 8 tensors: 12.3 s vs
+  9.7 s. One 512 MB tensor: 14.8 s vs 14.0 s. Cost of the verified, atomic write: it hashes the source,
+  checks every zip member, hashes what it writes and reads the output back once to compare. Before
+  the optimisation pass (hash overlapped with disk I/O, one read-back instead of two, no slice copies)
+  the same two cases took 16.4 s and 16.0 s. In a separate back-to-back comparison of the old and new
+  code on the same files, the best of four runs improved by about 22% (8 tensors) and 40% (one tensor).
+  This machine is noisy (the torch route itself ranged from 9.9 s to 14.0 s on the same file across
+  runs), so treat differences under about 30% as unproven.
+- *Memory on one huge tensor*: 552 MB for a single 512 MB tensor, down from 1048 MB (it no longer
+  copies the slice), against 712 MB for torch; with 8 smaller tensors 280 MB against 712 MB.
 - *Startup*: importing torch and safetensors costs about 6.8 s on this machine, ModelGate starts in
   0.7 s. That is why ModelGate wins on small files (64 MB: 2.8 s vs 7.6 s). It is startup, not
   conversion speed.

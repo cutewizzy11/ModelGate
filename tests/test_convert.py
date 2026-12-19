@@ -400,6 +400,69 @@ class WriterValidatorTests(Base):
             with self.assertRaises(SafetensorsError):
                 read_header(self.p("junk"))
 
+    def _write_with_corrupt_readback(self, corrupt):
+        """Write a file while the read-back pass sees bytes altered by `corrupt(chunk)`."""
+        from unittest import mock
+        from modelgate import safetensors_io
+        real_open = open
+
+        class Wrapper:
+            def __init__(self, fh):
+                self.fh, self.done = fh, False
+
+            def read(self, n=-1):
+                data = self.fh.read(n)
+                if n >= 1 << 20 and data and not self.done:   # only the read-back pass asks for big chunks
+                    self.done = True
+                    data = corrupt(data)
+                return data
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                self.fh.close()
+
+        def fake_open(path, mode="r", *a, **k):
+            fh = real_open(path, mode, *a, **k)
+            return Wrapper(fh) if "b" in mode and "r" in mode else fh
+        specs = {"a": ("F32", [4]), "b": ("I64", [2])}
+        data = {"a": struct.pack("<4f", 1, 2, 3, 4), "b": struct.pack("<2q", 5, 6)}
+        with mock.patch.object(safetensors_io, "open", fake_open, create=True):
+            write_safetensors(self.p("rb.safetensors"), specs, data.__getitem__)
+
+    def test_readback_catches_a_flipped_byte_a_missing_tail_and_an_extra_byte(self):
+        cases = {"flipped": lambda c: c[:-1] + bytes([c[-1] ^ 1]),
+                 "short": lambda c: c[:-1],
+                 "extra": lambda c: c + b"\x00"}
+        for name, corrupt in cases.items():
+            with self.subTest(name):
+                with self.assertRaises(SafetensorsError) as cm:
+                    self._write_with_corrupt_readback(corrupt)
+                self.assertIn("read-back", str(cm.exception))
+                self.assertEqual(os.listdir(self.tmp.name), [])        # nothing left behind
+
+    def test_returned_digest_is_the_sha256_of_the_file_and_memoryviews_are_accepted(self):
+        path = self.p("d.safetensors")
+        blob = bytearray(struct.pack("<4f", 1, 2, 3, 4))
+        digest, total = write_safetensors(path, {"a": ("F32", [4])}, lambda n: memoryview(blob)[0:16])
+        with open(path, "rb") as fh:
+            self.assertEqual(digest, hashlib.sha256(fh.read()).hexdigest())
+        self.assertEqual(total, 16)
+
+    def test_digest_matches_across_tensors_larger_than_one_chunk(self):
+        from modelgate import safetensors_io
+        old = safetensors_io.CHUNK
+        safetensors_io.CHUNK = 64                                       # force many chunks on a small file
+        try:
+            path = self.p("c.safetensors")
+            data = bytes(range(256)) * 4
+            digest, _ = write_safetensors(path, {"a": ("U8", [len(data)])}, lambda n: data)
+        finally:
+            safetensors_io.CHUNK = old
+        with open(path, "rb") as fh:
+            self.assertEqual(digest, hashlib.sha256(fh.read()).hexdigest())
+
     def test_writer_rejects_bad_inputs(self):
         for specs in ({"": ("F32", [1])}, {"x": ("F33", [1])}, {"x": ("F32", [-1])}, {"x" * 2000: ("F32", [1])}):
             with self.assertRaises(SafetensorsError):

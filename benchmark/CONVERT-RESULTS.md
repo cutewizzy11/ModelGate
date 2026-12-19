@@ -55,6 +55,6 @@ ModelGate 0.5.1, torch 2.16.0 (CPU), safetensors 0.8.0, Python 3.13.15, Windows,
 
 | Checkpoint | Size | modelgate time | modelgate peak MB | torch_safe time | torch_safe peak MB |
 |---|---|---|---|---|---|
-| 64MB_as_64_tensors | 64 MB | 2.82 s | 29 | 7.62 s | 264 |
-| 512MB_as_8_tensors | 512 MB | 16.37 s | 280 | 10.92 s | 711 |
-| 512MB_single_tensor | 512 MB | 15.96 s | 1048 | 9.93 s | 712 |
+| 64MB_as_64_tensors | 64 MB | 2.58 s | 43 | 14.58 s | 264 |
+| 512MB_as_8_tensors | 512 MB | 12.26 s | 280 | 9.67 s | 712 |
+| 512MB_single_tensor | 512 MB | 14.77 s | 552 | 13.97 s | 712 |
