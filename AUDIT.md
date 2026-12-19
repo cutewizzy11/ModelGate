@@ -117,6 +117,12 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   corrupt the read-back (flipped, short and extra byte) and check the returned digest. Peak memory
   on a single 512 MB tensor halved.
 
+* **Found while testing the 0.5.2 release, fixed after it:** a file whose module name or error text held a
+  character the console cannot encode (for example a combining cedilla on a Windows cp1252 console) made
+  `scan`, `load` and `convert` print a `UnicodeEncodeError` traceback instead of the verdict. The refusal and
+  exit code were right, but a hostile file should never be able to break the report. Output streams now
+  escape unencodable characters (`backslashreplace`). Present in every release before the fix.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

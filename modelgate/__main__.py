@@ -113,7 +113,21 @@ def _convert(ns, allow):
     return 0
 
 
+def _make_output_safe():
+    """Never let a hostile name crash the report: escape what the console cannot encode.
+
+    A file can put any Unicode in a module name or an error message; on a cp1252 Windows console
+    printing it raised UnicodeEncodeError and the user saw a traceback instead of the verdict.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None):
+    _make_output_safe()
     ap = argparse.ArgumentParser(
         prog="modelgate",
         description="Pickle scanner (never unpickles) and verified loader. "
