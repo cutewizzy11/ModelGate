@@ -72,5 +72,48 @@ class RealTorchTests(unittest.TestCase):
         self.assertFalse(os.path.exists(self.p("evil.safetensors")))
 
 
+@unittest.skipIf(torch is None, "torch and safetensors not installed")
+class RealShardedFolderTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_sharded_folder_rebuilds_the_original_model(self):
+        import json
+        torch.manual_seed(1)
+        model = torch.nn.Sequential(torch.nn.Linear(16, 32), torch.nn.ReLU(), torch.nn.Linear(32, 32),
+                                    torch.nn.LayerNorm(32), torch.nn.Linear(32, 4))
+        state = model.state_dict()
+        names = sorted(state)
+        groups = [names[:3], names[3:6], names[6:]]
+        src = os.path.join(self.tmp.name, "hf")
+        os.mkdir(src)
+        weight_map = {}
+        for i, group in enumerate(groups, 1):
+            fname = f"pytorch_model-{i:05d}-of-{len(groups):05d}.bin"
+            torch.save({k: state[k] for k in group}, os.path.join(src, fname))
+            weight_map.update({k: fname for k in group})
+        with open(os.path.join(src, "pytorch_model.bin.index.json"), "w", encoding="utf-8") as fh:
+            json.dump({"metadata": {"total_size": sum(v.numel() * v.element_size() for v in state.values())},
+                       "weight_map": weight_map}, fh)
+        out = os.path.join(self.tmp.name, "out")
+        convert(src, out)
+        with open(os.path.join(out, "model.safetensors.index.json"), encoding="utf-8") as fh:
+            index = json.load(fh)
+        self.assertEqual(set(index["weight_map"]), set(state))
+        rebuilt = {}
+        for shard_file in sorted(set(index["weight_map"].values())):
+            part = load_file(os.path.join(out, shard_file))
+            for k, v in part.items():
+                self.assertEqual(index["weight_map"][k], shard_file)
+                rebuilt[k] = v
+        fresh = torch.nn.Sequential(torch.nn.Linear(16, 32), torch.nn.ReLU(), torch.nn.Linear(32, 32),
+                                    torch.nn.LayerNorm(32), torch.nn.Linear(32, 4))
+        fresh.load_state_dict(rebuilt)
+        x = torch.randn(5, 16)
+        self.assertTrue(torch.equal(fresh(x), model(x)))
+        self.assertEqual(index["metadata"]["total_size"], sum(v.numel() * v.element_size() for v in state.values()))
+
+
 if __name__ == "__main__":
     unittest.main()

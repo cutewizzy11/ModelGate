@@ -125,6 +125,12 @@ def convert(src, dst, allow=None, allow_suspicious=False, key=None, metadata=Non
             max_bytes=DEFAULT_MAX_BYTES):
     """Convert `src` to a safetensors file at `dst`. Returns a ConvertResult or raises ConvertError."""
     src, dst = os.fspath(src), os.fspath(dst)
+    if os.path.isdir(src):                       # a whole model folder, possibly sharded
+        if key:
+            raise ConvertError("--key does not apply to a folder")
+        from .shards import convert_dir
+        return convert_dir(src, dst, allow=allow, allow_suspicious=allow_suspicious, metadata=metadata,
+                           force=force, max_bytes=max_bytes)
     if not os.path.isfile(src):
         raise ConvertError(f"cannot read {src}: not a file")
     if os.path.exists(dst) and os.path.samefile(src, dst):

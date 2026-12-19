@@ -111,6 +111,28 @@ loader). Non-tensor entries (epoch counters, optimizer state) are skipped and li
 `load`: `0` converted, `1` refused, `2` refused as unsafe, `3` usage error. Python API:
 `modelgate.convert(src, dst)`.
 
+### Whole model folders and shards
+
+```
+modelgate convert ./my-model -o ./my-model-safetensors
+```
+
+Pass a folder holding `pytorch_model.bin`, or the sharded layout (`pytorch_model.bin.index.json` plus
+`pytorch_model-0000N-of-0000M.bin` files). The output folder gets `model.safetensors`, or
+`model-0000N-of-0000M.safetensors` with a matching `model.safetensors.index.json`, plus
+`modelgate-manifest.json` with the sha256 of every source and output file.
+
+- The index is untrusted input too. It is size-capped and checked strictly: shard names must be plain
+  file names that exist in the folder (no paths, no `..`), and each shard must hold exactly the tensors
+  the index says it holds. Anything else is refused.
+- Every shard is scanned and parsed the same way as a single file. One unsafe shard refuses the whole folder.
+- All shards are converted into a temporary folder next to the output and moved into place only after
+  every one has been checked. A refused or failed run leaves no output and no leftovers.
+- Memory stays at about one tensor's storage, not a whole shard. The output folder must be new or empty
+  unless you pass `--force`, which replaces files with the same names and keeps the rest.
+- Config and tokenizer files are not copied; copy them yourself. Symlinks (as in the Hugging Face cache) are followed.
+- `--max-size` applies per shard; `--key` does not apply to folders.
+
 Limits: legacy non-zip `.pt` files and big-endian checkpoints are refused; complex dtypes and
 quantised tensor types are not supported; tied or shared weights are written as separate copies.
 A `memo-bomb` finding is always refused, even with `--allow-suspicious`.
@@ -215,7 +237,7 @@ and copies the raw bytes.
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **137 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
+- **160 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.

@@ -76,7 +76,7 @@ def _load(ns, allow):
 def _convert(ns, allow):
     from .convert import ConvertError, convert, parse_metadata
     if len(ns.paths) != 1 or not ns.output:
-        print("modelgate: convert needs one input file and -o OUTPUT.safetensors", file=sys.stderr)
+        print("modelgate: convert needs one input (a file, or a model folder) and -o OUTPUT (a .safetensors file, or a folder)", file=sys.stderr)
         return 3
     try:
         meta = parse_metadata(ns.metadata)
@@ -84,9 +84,17 @@ def _convert(ns, allow):
         print(f"modelgate: {exc}", file=sys.stderr)
         return 3
     src = ns.paths[0]
+    kw = {}
+    if os.path.isdir(src) and not ns.json:
+        kw["progress"] = lambda i, n, name: print(f"[{i}/{n}] {clean(name)}", file=sys.stderr, flush=True)
     try:
-        res = convert(src, ns.output, allow=allow, allow_suspicious=ns.allow_suspicious, key=ns.key,
-                      metadata=meta, force=ns.force, max_bytes=int((ns.max_size or 8192) * 1024 * 1024))
+        if kw:
+            from .shards import convert_dir
+            res = convert_dir(src, ns.output, allow=allow, allow_suspicious=ns.allow_suspicious, metadata=meta,
+                              force=ns.force, max_bytes=int((ns.max_size or 8192) * 1024 * 1024), **kw)
+        else:
+            res = convert(src, ns.output, allow=allow, allow_suspicious=ns.allow_suspicious, key=ns.key,
+                          metadata=meta, force=ns.force, max_bytes=int((ns.max_size or 8192) * 1024 * 1024))
     except ConvertError as exc:
         rep = exc.report
         if ns.json:
@@ -100,12 +108,19 @@ def _convert(ns, allow):
     if ns.json:
         d = res.as_dict()
         d["skipped"] = [clean(x) for x in d["skipped"]]
+        for sh in d.get("shards", []):
+            sh["source"], sh["output"] = clean(sh["source"]), clean(sh["output"])
         print(json.dumps({"modelgate": __version__, "converted": True, "output": ns.output, **d}, indent=2))
     else:
         print(f"CONVERTED  {clean(src)} -> {clean(ns.output)}")
         print(f"    {res.tensors} tensors, {res.data_bytes} bytes of data, source {res.source_format}, scan: {res.scan}")
-        print(f"    source sha256 {res.source_sha256}")
-        print(f"    output sha256 {res.output_sha256}")
+        if getattr(res, "shards", None):
+            for sh in res.shards:
+                print(f"    {clean(sh['source'])} -> {clean(sh['output'])}  ({sh['tensors']} tensors, {sh['data_bytes']} bytes)")
+            print("    sha256 of every source and output file is in modelgate-manifest.json")
+        else:
+            print(f"    source sha256 {res.source_sha256}")
+            print(f"    output sha256 {res.output_sha256}")
         if res.skipped:
             shown = ", ".join(clean(x)[:40] for x in res.skipped[:10])
             more = f" and {len(res.skipped) - 10} more" if len(res.skipped) > 10 else ""
@@ -137,7 +152,7 @@ def main(argv=None):
     ap.add_argument("--max-size", type=float, default=None, metavar="MIB",
                     help="load: refuse files larger than this many MiB (default 512); "
                          "convert: refuse checkpoints with more tensor data than this (default 8192)")
-    ap.add_argument("-o", "--output", metavar="FILE", help="convert: the .safetensors file to write")
+    ap.add_argument("-o", "--output", metavar="FILE", help="convert: the .safetensors file to write, or the output folder when the input is a model folder")
     ap.add_argument("--key", metavar="NAME", help="convert: take the tensors from this entry of the checkpoint dict")
     ap.add_argument("--metadata", action="append", default=[], metavar="KEY=VALUE",
                     help="convert: add a metadata entry to the safetensors header (repeatable)")

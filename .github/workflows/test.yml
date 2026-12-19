@@ -81,7 +81,7 @@ jobs:
           python -m pip install numpy safetensors
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Converter tests with real libraries
-        run: python -m unittest tests.test_convert tests.test_convert_real -v
+        run: python -m unittest tests.test_convert tests.test_shards tests.test_convert_real -v
 
   audit:
     runs-on: ubuntu-latest

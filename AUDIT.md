@@ -123,6 +123,18 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   exit code were right, but a hostile file should never be able to break the report. Output streams now
   escape unencodable characters (`backslashreplace`). Present in every release before the fix.
 
+## Sharded folder conversion (unreleased)
+
+* `convert` accepts a model folder (single or sharded PyTorch checkpoint) and writes the safetensors layout,
+  an index and a manifest of hashes. The index is treated as hostile: size cap, strict structure, plain file
+  names only (tested with `../`, absolute paths, drive letters, NUL, newline, hidden names), each shard must
+  hold exactly the listed tensors. Output is built in a temporary folder and moved into place at the end.
+* Checked: 22 stdlib-only tests (layout, manifest hashes, symlinks, hostile indexes, an unsafe shard,
+  existing-output rules, failure on the last shard keeps an existing output, CLI), a 200-case mutation fuzz
+  of the index bytes, and a real-torch test that rebuilds a model from converted shards with the official
+  loader and gets identical outputs. A 384 MB, three-shard model converted with a peak of 89 MB.
+* Not covered: legacy non-zip shards, safetensors-to-pytorch, copying config and tokenizer files.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.
