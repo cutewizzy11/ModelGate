@@ -87,15 +87,25 @@ def verify_bytes(data, source="<bytes>", allow=None, expect_sha256=None, allow_s
 
 
 def load_verified(path, allow=None, max_bytes=DEFAULT_MAX_BYTES, expect_sha256=None,
-                  allow_suspicious=False):
+                  allow_suspicious=False, limits=None):
     """Read, scan and load a pickle file. Returns (object, report) or raises LoadRefused.
 
     `allow` extends the allow list for BOTH the scan and the load (see parse_allow).
     `expect_sha256` pins the exact file you reviewed or were told to expect.
+    `limits` (a modelgate.sandbox.Limits) loads inside a child process with memory, CPU and wall-clock
+    limits; see modelgate.sandbox for what that does and does not protect against.
     """
     data = _read_capped(path, max_bytes)
     report = verify_bytes(data, source=str(path), allow=allow, expect_sha256=expect_sha256,
                           allow_suspicious=allow_suspicious)
+    if limits is not None:
+        from .sandbox import sandboxed_loads
+        try:
+            return sandboxed_loads(data, allow=allow, limits=limits), report
+        except LoadRefused as exc:
+            if exc.report is None:
+                exc.report = report
+            raise
     try:
         obj = safe_loads(data, allow=allow)
     except Exception as exc:                      # blocked global, truncated data, bad opcode...

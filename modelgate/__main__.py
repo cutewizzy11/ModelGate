@@ -45,6 +45,16 @@ def _describe(obj):
     return kind
 
 
+def _limits(ns):
+    """Limits from --sandbox / --limit-* (or None when no sandbox was asked for). Raises ValueError."""
+    if not (ns.sandbox or ns.limit_memory is not None or ns.limit_cpu is not None or ns.limit_time is not None):
+        return None
+    from .sandbox import Limits
+    return Limits(memory_mb=ns.limit_memory if ns.limit_memory is not None else 1024,
+                  cpu_seconds=ns.limit_cpu if ns.limit_cpu is not None else 30,
+                  wall_seconds=ns.limit_time if ns.limit_time is not None else 60)
+
+
 def _load(ns, allow):
     from .verified import LoadRefused, load_verified
     if len(ns.paths) != 1:
@@ -52,8 +62,14 @@ def _load(ns, allow):
         return 3
     path = ns.paths[0]
     try:
+        limits = _limits(ns)
+    except ValueError as exc:
+        print(f"modelgate: {exc}", file=sys.stderr)
+        return 3
+    try:
         obj, rep = load_verified(path, allow=allow, max_bytes=int((ns.max_size or 512) * 1024 * 1024),
-                                 expect_sha256=ns.expect_sha256, allow_suspicious=ns.allow_suspicious)
+                                 expect_sha256=ns.expect_sha256, allow_suspicious=ns.allow_suspicious,
+                                 limits=limits)
     except LoadRefused as exc:
         rep = exc.report
         if ns.json:
@@ -66,9 +82,12 @@ def _load(ns, allow):
         return exc.code
     if ns.json:
         print(json.dumps({"modelgate": __version__, "loaded": True, "sha256": rep.sha256,
-                          "verdict": rep.verdict, "object": _describe(obj)}, indent=2))
+                          "verdict": rep.verdict, "sandbox": limits.describe() if limits else None,
+                          "object": _describe(obj)}, indent=2))
     else:
         print(f"LOADED   {clean(path)}  sha256={rep.sha256}")
+        if limits:
+            print(f"    sandboxed: {limits.describe()}")
         print(f"    scan: {rep.verdict}; object: {_describe(obj)}")
     return 0
 
@@ -84,6 +103,11 @@ def _convert(ns, allow):
         print(f"modelgate: {exc}", file=sys.stderr)
         return 3
     src = ns.paths[0]
+    try:
+        limits = _limits(ns)
+    except ValueError as exc:
+        print(f"modelgate: {exc}", file=sys.stderr)
+        return 3
     kw = {}
     if os.path.isdir(src) and not ns.json:
         kw["progress"] = lambda i, n, name: print(f"[{i}/{n}] {clean(name)}", file=sys.stderr, flush=True)
@@ -94,7 +118,8 @@ def _convert(ns, allow):
                               force=ns.force, max_bytes=int((ns.max_size or 8192) * 1024 * 1024), **kw)
         else:
             res = convert(src, ns.output, allow=allow, allow_suspicious=ns.allow_suspicious, key=ns.key,
-                          metadata=meta, force=ns.force, max_bytes=int((ns.max_size or 8192) * 1024 * 1024))
+                          metadata=meta, force=ns.force, max_bytes=int((ns.max_size or 8192) * 1024 * 1024),
+                          limits=limits)
     except ConvertError as exc:
         rep = exc.report
         if ns.json:
@@ -157,6 +182,12 @@ def main(argv=None):
     ap.add_argument("--metadata", action="append", default=[], metavar="KEY=VALUE",
                     help="convert: add a metadata entry to the safetensors header (repeatable)")
     ap.add_argument("--force", action="store_true", help="convert: overwrite an existing output file")
+    ap.add_argument("--sandbox", action="store_true",
+                    help="load (and convert of a plain pickle): unpickle in a child process with memory, CPU and "
+                         "time limits (defaults 1024 MiB, 30 s CPU, 60 s wall clock)")
+    ap.add_argument("--limit-memory", type=int, default=None, metavar="MIB", help="sandbox memory limit in MiB (implies --sandbox)")
+    ap.add_argument("--limit-cpu", type=int, default=None, metavar="SEC", help="sandbox CPU-time limit in seconds (implies --sandbox)")
+    ap.add_argument("--limit-time", type=int, default=None, metavar="SEC", help="sandbox wall-clock limit in seconds (implies --sandbox)")
     ap.add_argument("--expect-sha256", metavar="HEX",
                     help="load: refuse unless the file has exactly this sha256")
     ap.add_argument("--allow-suspicious", action="store_true",

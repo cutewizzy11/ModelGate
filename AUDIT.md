@@ -135,6 +135,21 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   loader and gets identical outputs. A 384 MB, three-shard model converted with a peak of 89 MB.
 * Not covered: legacy non-zip shards, safetensors-to-pytorch, copying config and tokenizer files.
 
+## Resource-limited loading (unreleased)
+
+* `--sandbox` / `--limit-*` / `load_verified(limits=...)` unpickle in a child process with memory, CPU and
+  wall-clock limits. The child's reply is scanned and re-read with the allow-list unpickler, so the parent
+  never reads bytes the original file controls.
+* A bug found while testing it: after a wall-clock kill the parent waited on the pipes without a timeout,
+  and when the full suite ran with output piped, one test hung for minutes. Pipe draining after a kill
+  now has a 10 s cap. A first memory test (a 25-million-item list) also took 290 s because of the
+  Windows commit-limit behaviour; it was replaced with smaller, faster cases (the file takes about 40 s).
+* Checked: 22 tests (round trip, allow list applied in the child, memory/CPU/wall/output limits, child
+  killed and not left running, scrubbed environment, planted `json.py`/`PYTHONPATH` ignored, forged and
+  garbage child replies including a memo bomb refused, CLI). Run on Python 3.13, 3.10 and with real torch.
+* Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
+  file and network access from the child are not blocked.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

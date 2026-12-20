@@ -72,7 +72,31 @@ except LoadRefused as e:
   CPython's own loader) is flagged `memo-bomb` and refused.
 - Plain pickle files only. PyTorch zips and `.npy` files are refused by `load`; to use a PyTorch
   checkpoint without ever running its pickle, convert it (next section). Exit codes: `0` loaded, `1` refused (suspicious), `2` refused (unsafe).
-- It does not limit CPU time or memory while loading. For hostile input, load in a throw-away process or container.
+- By default it does not limit CPU time or memory while loading. Add `--sandbox` for that (next section).
+
+### Resource-limited loading
+
+```
+modelgate load model.pkl --sandbox                       # 1024 MiB, 30 s CPU, 60 s wall clock
+modelgate load model.pkl --limit-memory 512 --limit-cpu 10 --limit-time 20
+modelgate convert weights.pkl -o weights.safetensors --sandbox   # plain pickles only
+```
+
+The pickle is unpickled in a separate Python process that has hard limits, so a huge or hostile
+file can only take down that process. The child runs with `-I`, an empty working folder and a scrubbed
+environment (no tokens, no `PYTHON*` variables). It uses the same allow list, pickles the result
+again and sends it back; the parent scans those bytes and loads them with the allow-list unpickler,
+so the parent never reads bytes the original file controls. Python API:
+`load_verified(path, limits=Limits(memory_mb=512))`.
+
+- Memory and CPU limits are set by the child on itself (Linux, macOS) or by a Windows job object. The
+  wall-clock limit is enforced by the parent, which kills the child and anything it started.
+- Windows and Linux enforce the memory limit. macOS ignores `RLIMIT_AS`, so there only the CPU and
+  wall-clock limits apply.
+- It limits resources; it does not block file or network access from the child. That is not needed for
+  the allow-list path, which cannot call functions, but do not read it as a full sandbox.
+- The result must survive a second pickling: unusual objects that load in-process can be refused here.
+- The memory limit was exercised on Windows. The Linux code path (`setrlimit`) is exercised by CI only.
 
 ## Convert to safetensors
 
@@ -237,7 +261,7 @@ and copies the raw bytes.
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **160 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
+- **182 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.
@@ -259,7 +283,8 @@ data is never parsed (a 200 MB archive scans in about 1.3 s).
 - The allow list covers common PyTorch and NumPy checkpoints only. Other models will show
   "suspicious" until you extend `policy.py` or pass `--allow`.
 - **`safe_loads` limits which classes can be built, not memory or time.** A 35-byte pickle can make
-  CPython's own loader stall for minutes allocating a memo table. Scan first and cap input size.
+  CPython's own loader stall for minutes allocating a memo table. Scan first and cap input size, or
+  load with `--sandbox`, which adds memory, CPU and wall-clock limits in a child process.
 - Scan and hash read the file separately. Load exactly the file you scanned and compare sha256.
 - Not covered: compressed pickles, joblib compression, Keras HDF5 lambdas, ONNX custom ops.
 - Static scanning cannot prove a file is safe. For untrusted models prefer safetensors.

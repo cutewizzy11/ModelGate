@@ -92,7 +92,7 @@ def _prod(shape):
     return n
 
 
-def _from_numpy_pickle(src, allow, allow_suspicious, key, max_bytes, dst, metadata, force):
+def _from_numpy_pickle(src, allow, allow_suspicious, key, max_bytes, dst, metadata, force, limits=None):
     try:
         import numpy as np
     except ImportError:
@@ -102,7 +102,13 @@ def _from_numpy_pickle(src, allow, allow_suspicious, key, max_bytes, dst, metada
     sha = hashlib.sha256(data).hexdigest()
     report = verify_bytes(data, source=str(src), allow=allow, allow_suspicious=allow_suspicious)
     try:
-        root = safe_loads(data, allow=allow)
+        if limits is not None:
+            from .sandbox import sandboxed_loads
+            root = sandboxed_loads(data, allow=allow, limits=limits)
+        else:
+            root = safe_loads(data, allow=allow)
+    except LoadRefused:
+        raise
     except Exception as exc:
         raise ConvertError(f"safe loader refused the file: {type(exc).__name__}: {exc}", report, code=2) from exc
     tensors, skipped = _select(root, key, lambda v: isinstance(v, np.ndarray))
@@ -122,8 +128,12 @@ def _from_numpy_pickle(src, allow, allow_suspicious, key, max_bytes, dst, metada
 
 
 def convert(src, dst, allow=None, allow_suspicious=False, key=None, metadata=None, force=False,
-            max_bytes=DEFAULT_MAX_BYTES):
-    """Convert `src` to a safetensors file at `dst`. Returns a ConvertResult or raises ConvertError."""
+            max_bytes=DEFAULT_MAX_BYTES, limits=None):
+    """Convert `src` to a safetensors file at `dst`. Returns a ConvertResult or raises ConvertError.
+
+    `limits` (modelgate.sandbox.Limits) applies only to plain pickles, the one input that is unpickled;
+    PyTorch checkpoints and folders are never unpickled with real classes.
+    """
     src, dst = os.fspath(src), os.fspath(dst)
     if os.path.isdir(src):                       # a whole model folder, possibly sharded
         if key:
@@ -149,7 +159,7 @@ def convert(src, dst, allow=None, allow_suspicious=False, key=None, metadata=Non
             return _from_torch(src, allow, allow_suspicious, key, max_bytes, dst, metadata, force)
         if head.startswith(b"\x93NUMPY") or head[:2] == b"\x1f\x8b":
             raise ConvertError("this looks like .npy or compressed data; load it with numpy yourself and use safetensors.numpy.save_file")
-        return _from_numpy_pickle(src, allow, allow_suspicious, key, max_bytes, dst, metadata, force)
+        return _from_numpy_pickle(src, allow, allow_suspicious, key, max_bytes, dst, metadata, force, limits)
     except LoadRefused as exc:
         if isinstance(exc, ConvertError):
             raise
