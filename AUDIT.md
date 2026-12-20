@@ -123,7 +123,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   exit code were right, but a hostile file should never be able to break the report. Output streams now
   escape unencodable characters (`backslashreplace`). Present in every release before the fix.
 
-## Sharded folder conversion (unreleased)
+## Sharded folder conversion (0.6.0)
 
 * `convert` accepts a model folder (single or sharded PyTorch checkpoint) and writes the safetensors layout,
   an index and a manifest of hashes. The index is treated as hostile: size cap, strict structure, plain file
@@ -135,7 +135,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   loader and gets identical outputs. A 384 MB, three-shard model converted with a peak of 89 MB.
 * Not covered: legacy non-zip shards, safetensors-to-pytorch, copying config and tokenizer files.
 
-## Resource-limited loading (unreleased)
+## Resource-limited loading (0.7.0)
 
 * `--sandbox` / `--limit-*` / `load_verified(limits=...)` unpickle in a child process with memory, CPU and
   wall-clock limits. The child's reply is scanned and re-read with the allow-list unpickler, so the parent
