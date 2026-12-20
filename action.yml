@@ -1,0 +1,70 @@
+name: ModelGate scan
+description: Scan pickle and PyTorch model files for code that runs when they are loaded. Optionally writes SARIF for code scanning.
+author: ModelGate
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Files or folders to scan, separated by spaces or new lines.
+    required: false
+    default: "."
+  fail-on:
+    description: "Lowest verdict that fails the step: suspicious or unsafe."
+    required: false
+    default: suspicious
+  all-files:
+    description: Scan every file in a folder, not only known model extensions (true or false).
+    required: false
+    default: "false"
+  allow:
+    description: Extra allowed globals as module:name (or module:*), separated by spaces or new lines.
+    required: false
+    default: ""
+  policy:
+    description: Path to a JSON policy file (presets and allow list).
+    required: false
+    default: ""
+  sarif-file:
+    description: Where to write SARIF results. Leave empty to skip. Upload with github/codeql-action/upload-sarif.
+    required: false
+    default: modelgate.sarif
+  python-version:
+    description: Python version used to run the scan.
+    required: false
+    default: "3.12"
+
+outputs:
+  exit-code:
+    description: "ModelGate's exit code: 0 clean, 1 suspicious, 2 unsafe, 3 usage error or nothing scanned."
+    value: ${{ steps.scan.outputs.exit-code }}
+  sarif-file:
+    description: Path of the SARIF file that was written (empty when SARIF is off).
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install ModelGate from this action's own version
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --no-input --quiet "$MG_ACTION_PATH"
+      env:
+        MG_ACTION_PATH: ${{ github.action_path }}
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        MG_PATH: ${{ inputs.path }}
+        MG_FAIL_ON: ${{ inputs.fail-on }}
+        MG_ALL_FILES: ${{ inputs.all-files }}
+        MG_ALLOW: ${{ inputs.allow }}
+        MG_POLICY: ${{ inputs.policy }}
+        MG_SARIF: ${{ inputs.sarif-file }}
+        MG_ACTION_PATH: ${{ github.action_path }}
+      run: python "$MG_ACTION_PATH/tools/action_scan.py"

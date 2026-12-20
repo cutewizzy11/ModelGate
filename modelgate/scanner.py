@@ -421,6 +421,43 @@ def _sha256_file(path):
     return h.hexdigest()
 
 
+def _is_lfs_pointer(path):
+    """True for a genuine Git LFS pointer: under 1 KiB, and 'version https://git-lfs...' then 'oid sha256:' lines."""
+    try:
+        if os.path.getsize(path) > 1024:
+            return False
+        with open(path, "rb") as fh:
+            text = fh.read(1025)
+    except OSError:
+        return False
+    return (text.startswith(b"version https://git-lfs.github.com/spec/v1\n")
+            and b"\noid sha256:" in text and text.rstrip().rsplit(b"\n", 1)[-1].startswith(b"size "))
+
+
+def _explain_safetensors(path, report):
+    """A strictly valid safetensors file is not a pickle, so its 'parse-error' is not a finding.
+
+    The pickle scan has already run. Only the parse-error is replaced; anything else the scan found
+    (a dangerous global, say) is kept, so a file that is both is still reported.
+    """
+    if not any(f.kind == "parse-error" for f in report.findings):
+        return
+    if _is_lfs_pointer(path):
+        # a validated pointer is a few lines of text that cannot be loaded as a pickle, so the
+        # heuristic probe's matches on its URL and hash are noise too
+        report.findings[:] = []
+        report.findings.append(Finding("info", "git-lfs-pointer",
+                                       "Git LFS pointer (a few lines of text), not the model; fetch the real file and scan that"))
+        return
+    from .safetensors_io import SafetensorsError, read_header
+    try:
+        read_header(path)
+    except (SafetensorsError, OSError, ValueError):
+        return
+    report.findings[:] = [f for f in report.findings if f.kind != "parse-error"]
+    report.findings.append(Finding("info", "safetensors", "valid safetensors file; it holds tensors and no pickle"))
+
+
 def scan_file(path, allow=None, max_member=DEFAULT_MAX_MEMBER):
     """Scan a pickle, a PyTorch/NumPy zip, or a .npy file. Never raises on bad input."""
     path = os.fspath(path)
@@ -453,6 +490,7 @@ def scan_file(path, allow=None, max_member=DEFAULT_MAX_MEMBER):
                     r.sha256 = sha
                     return [r]
                 _scan_stream(f, report, allow)
+            _explain_safetensors(path, report)
             return [report]
     except Exception as exc:
         r = Report(source=path)

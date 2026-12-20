@@ -1,0 +1,18 @@
+# Hooks for https://pre-commit.com. Add to your .pre-commit-config.yaml:
+#
+#   repos:
+#     - repo: https://github.com/cutewizzy11/ModelGate
+#       rev: v0.7.0          # pin a tag (or a commit SHA)
+#       hooks:
+#         - id: modelgate-scan
+#
+# Change the threshold or allow list with args, e.g.
+#   args: [--fail-on, unsafe, --allow, "mypkg.layers:*"]
+- id: modelgate-scan
+  name: ModelGate pickle scan
+  description: Fail the commit if a model or pickle file can run code when loaded.
+  entry: modelgate scan
+  language: python
+  files: '\.(pkl|pickle|pt|pth|bin|ckpt|npy|npz)$'
+  types: [file]
+  require_serial: false
