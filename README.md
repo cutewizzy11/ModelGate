@@ -6,7 +6,7 @@ A small, dependency-free **defensive** tool for ML model files that use Python's
 - **Safe loader:** an allow-list `Unpickler` that refuses every global not explicitly permitted, so unknown tricks fail closed.
 - **Differential fuzzer:** checks the scanner against CPython's real unpickler (see below).
 
-Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.7.0.
+Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.8.0.
 
 ## Why
 
@@ -193,8 +193,7 @@ A policy file is JSON, and unknown keys are an error so a typo cannot silently w
 
 ## In CI and in pre-commit
 
-Both ship in this repository and need the tag that contains them (v0.8.0 is the first; until it exists,
-use a commit SHA as the version).
+Both ship in this repository and need a tag that contains them (v0.8.0 is the first), or a commit SHA.
 
 **GitHub Action.** Scans the paths you give it, fails the job on the verdict you choose, and writes SARIF:
 

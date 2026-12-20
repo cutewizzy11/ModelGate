@@ -150,7 +150,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
-## GitHub Action and pre-commit hook (unreleased)
+## GitHub Action and pre-commit hook (0.8.0)
 
 * `action.yml` (composite) runs `tools/action_scan.py`. Inputs are read from the environment and validated:
   values starting with `-` are refused, `allow` entries must contain `:`, and a SARIF path that is absolute
