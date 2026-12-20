@@ -2,7 +2,7 @@
 #
 #   repos:
 #     - repo: https://github.com/cutewizzy11/ModelGate
-#       rev: v0.7.0          # pin a tag (or a commit SHA)
+#       rev: v0.8.0          # pin a tag (or a commit SHA)
 #       hooks:
 #         - id: modelgate-scan
 #

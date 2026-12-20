@@ -98,3 +98,51 @@ jobs:
         run: python -m bandit -q -r modelgate -ll
       - name: Dependency audit (the package has no runtime dependencies)
         run: python -m pip_audit .
+
+  # The action and the hook are run for real, from this commit, on the sample files.
+  integrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Action passes on a benign file
+        id: benign
+        uses: ./
+        with:
+          path: samples/benign.pkl
+          sarif-file: benign.sarif
+      - name: Benign run reported success and wrote SARIF
+        run: |
+          test "${{ steps.benign.outputs.exit-code }}" = "0"
+          test -s benign.sarif
+
+      - name: Action fails on an unsafe file
+        id: evil
+        uses: ./
+        continue-on-error: true
+        with:
+          path: samples/evil_global_reduce.pkl
+          sarif-file: evil.sarif
+      - name: Unsafe run failed the step with exit code 2 and wrote SARIF
+        run: |
+          test "${{ steps.evil.outcome }}" = "failure"
+          test "${{ steps.evil.outputs.exit-code }}" = "2"
+          test -s evil.sarif
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: pre-commit hook passes on a benign file
+        run: |
+          python -m pip install pre-commit
+          git config user.email ci@example.invalid
+          git config user.name ci
+          pre-commit try-repo . modelgate-scan --files samples/benign.pkl
+      - name: pre-commit hook fails on an unsafe file
+        run: |
+          if pre-commit try-repo . modelgate-scan --files samples/evil_global_reduce.pkl; then
+            echo "the hook should have failed"; exit 1
+          fi

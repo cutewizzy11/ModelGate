@@ -31,6 +31,8 @@ _RULES = {
     "no-pickle": "The file contains no pickle.",
     "npy-no-object": "A NumPy file with no object arrays, so it holds no pickle.",
     "empty-file": "The file is empty.",
+    "safetensors": "A valid safetensors file: it holds tensors and no pickle.",
+    "git-lfs-pointer": "A Git LFS pointer (a few lines of text), not the model itself; fetch and scan the real file.",
 }
 
 _MD = re.compile(r"([\\`*_{}\[\]<>()#+!|~])")

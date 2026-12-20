@@ -150,6 +150,21 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
+## GitHub Action and pre-commit hook (unreleased)
+
+* `action.yml` (composite) runs `tools/action_scan.py`. Inputs are read from the environment and validated:
+  values starting with `-` are refused, `allow` entries must contain `:`, and a SARIF path that is absolute
+  or leaves the workspace is refused. My first version of that check used `os.path.isabs`, which on Windows
+  treats `/etc/x` as relative; found by a test, now rejected explicitly.
+* The scanner used to report a safetensors file saved as `.bin` as `suspicious` (a parse error), which would
+  make the hook noisy. A strictly valid safetensors file, or a validated Git LFS pointer, now reports `info`.
+  Only the parse-error is replaced for safetensors; any other finding is kept (tested with a dangerous finding
+  plus a valid safetensors file, and with a pickle followed by safetensors bytes, which stays `unsafe`).
+* Checked: 17 tests; the manifest with `pre-commit validate-manifest`; the hook through real pre-commit
+  (`try-repo` and a config with `args`) on good, unsafe, suspicious, safetensors and LFS files. The action
+  itself can only run on GitHub: a CI job (`integrations`) runs it from the commit on benign and unsafe samples,
+  and runs `pre-commit try-repo`. Until that job has passed on GitHub, the action is untested there.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

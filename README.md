@@ -191,6 +191,54 @@ A policy file is JSON, and unknown keys are an error so a typo cannot silently w
   with: { sarif_file: modelgate.sarif }
 ```
 
+## In CI and in pre-commit
+
+Both ship in this repository and need the tag that contains them (v0.8.0 is the first; until it exists,
+use a commit SHA as the version).
+
+**GitHub Action.** Scans the paths you give it, fails the job on the verdict you choose, and writes SARIF:
+
+```yaml
+permissions:
+  contents: read
+  security-events: write          # only for the SARIF upload below
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+  - id: modelgate
+    uses: cutewizzy11/ModelGate@v0.8.0      # better: the full commit SHA of that tag
+    with:
+      path: models/                 # files or folders, space separated (default ".")
+      fail-on: unsafe               # or "suspicious" (default)
+      # allow: "mypkg.layers:*"     # extra allowed globals
+      # policy: modelgate.json      # shared policy file
+      # all-files: "true"           # not only known model extensions
+  - if: always() && steps.modelgate.outputs.sarif-file != ''
+    uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+    with: { sarif_file: "${{ steps.modelgate.outputs.sarif-file }}" }
+```
+
+The action installs ModelGate from its own checkout, so the version you pin is the version that runs
+(nothing is fetched from PyPI). Inputs reach the script through environment variables, never shell
+text, and a value that starts with `-` or a SARIF path outside the workspace is refused. Outputs:
+`exit-code` (`0` clean, `1` suspicious, `2` unsafe) and `sarif-file`. A folder with no model files is a
+notice, not a failure. The verdict also goes to the job summary.
+
+**pre-commit hook.** Scans the model and pickle files in each commit:
+
+```yaml
+repos:
+  - repo: https://github.com/cutewizzy11/ModelGate
+    rev: v0.8.0
+    hooks:
+      - id: modelgate-scan
+        # args: [--fail-on, unsafe, --allow, "mypkg.layers:*"]
+```
+
+It matches `.pkl .pickle .pt .pth .bin .ckpt .npy .npz`. Because `.bin` is also used for safe formats,
+the scanner reports a strictly valid safetensors file as `info: safetensors` (not a finding), and a Git
+LFS pointer as `info: git-lfs-pointer` (fetch the real file and scan that). Anything else that is not a
+parseable pickle is still `suspicious`, and a file holding a dangerous pickle is still `unsafe`.
+
 ## How the pieces fit
 
 ```mermaid
@@ -261,7 +309,7 @@ and copies the raw bytes.
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **182 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
+- **199 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.
