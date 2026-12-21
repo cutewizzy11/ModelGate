@@ -150,6 +150,23 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
+## Evaluation on the ShadowPickle authors' example models (unreleased)
+
+* Scanned only (never unpickled): 32 example files the paper's authors published, 26 small pickles from a
+  Hugging Face repo, one 17 MB checkpoint from the same repo, and 5 checkpoints of 17 MB from a GitHub repo.
+  The 510 MB to 13 GB checkpoints and the full PickleBench set were not downloaded.
+* First run: 10 unsafe, 19 suspicious, **3 clean (misses)**. The misses were the "overwritten module"
+  samples: `collections.OrderedDict("<python source>")`. The class is on the allow-list and the attack relies on
+  the victim's environment replacing that module, so the opcodes look ordinary.
+* Fix: a string constant that parses as Python source and imports something or calls open/exec/os/socket... is
+  now an `embedded-code` finding (suspicious). The text is parsed with `ast`, never run. After the fix:
+  10 unsafe, 22 suspicious, 0 clean.
+* One file could not be opened by the operating system on the test machine; it is reported as suspicious
+  (`io-error`), which is the fail-closed result, but it was not analysed.
+* This is a check against the authors' examples, not a detection rate. A rule written after seeing the samples
+  catches those samples; the paper's other variants and PickleBench may evade it. "Suspicious" files are
+  refused by `load` and fail `scan` by default; they are not proven malicious.
+
 ## Old-format PyTorch checkpoints (0.8.1)
 
 * Found by converting a real model: `sshleifer/tiny-gpt2` uses the pre-zip format and was refused with a

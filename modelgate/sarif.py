@@ -32,6 +32,7 @@ _RULES = {
     "npy-no-object": "A NumPy file with no object arrays, so it holds no pickle.",
     "empty-file": "The file is empty.",
     "safetensors": "A valid safetensors file: it holds tensors and no pickle.",
+    "embedded-code": "A string inside the pickle is Python source code. A model file has no reason to carry code; it can be run through an overwritten module or a custom class.",
     "git-lfs-pointer": "A Git LFS pointer (a few lines of text), not the model itself; fetch and scan the real file.",
 }
 

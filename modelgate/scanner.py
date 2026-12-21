@@ -131,6 +131,43 @@ class _Capped:
         return self._f.seek(*a)
 
 
+_CODE_STRING_MAX = 64 * 1024
+_CODE_CALLS = {"open", "exec", "eval", "compile", "__import__", "input"}
+_CODE_MODULES = {"os", "sys", "subprocess", "socket", "shutil", "ctypes", "urllib", "requests", "http", "pty"}
+
+
+def _looks_like_code(text):
+    """True if a string constant is Python source that imports something or calls open/exec/os/socket...
+
+    A pickle has no reason to carry source code. ShadowPickle's "overwritten module" files pass such a
+    string to an allow-listed class (collections.OrderedDict) and rely on the victim's environment to
+    run it, which no opcode analysis can see. The text is only parsed, never run.
+    """
+    if len(text) < 8 or len(text) > _CODE_STRING_MAX or not (any(c in text for c in "(\n=") or "import" in text):
+        return False
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return False
+    try:
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                return True
+            if isinstance(node, ast.Call):
+                fn = node.func
+                if isinstance(fn, ast.Name) and fn.id in _CODE_CALLS:
+                    return True
+                if isinstance(fn, ast.Attribute):
+                    base = fn
+                    while isinstance(base, ast.Attribute):
+                        base = base.value
+                    if isinstance(base, ast.Name) and base.id in _CODE_MODULES:
+                        return True
+    except RecursionError:
+        return True
+    return False
+
+
 def _mark_called(callee):
     if isinstance(callee, tuple) and callee and callee[0] == "G" and callee[3] is not None:
         callee[3].called = True
@@ -302,7 +339,12 @@ def _scan_one(f, allow):
                     _mark_called(popped[-1])
             if n_after:
                 if name in _STR_PUSH:
-                    stack.append(_text(arg))
+                    text = _text(arg)
+                    if isinstance(text, str) and _looks_like_code(text):
+                        findings.append(Finding("suspicious", "embedded-code",
+                                                "a string constant is Python source (imports or calls open/exec/os/...)",
+                                                pos))
+                    stack.append(text)
                 else:
                     stack.extend([UNKNOWN] * n_after)
     except Exception as exc:  # truncated or corrupt: the real loader would fail too
