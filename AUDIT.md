@@ -150,7 +150,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
-## Old-format PyTorch checkpoints (unreleased)
+## Old-format PyTorch checkpoints (0.8.1)
 
 * Found by converting a real model: `sshleifer/tiny-gpt2` uses the pre-zip format and was refused with a
   misleading "not a dictionary of tensors". It is now read: the five header pickles (magic, protocol,
