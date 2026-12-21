@@ -157,7 +157,10 @@ Pass a folder holding `pytorch_model.bin`, or the sharded layout (`pytorch_model
 - Config and tokenizer files are not copied; copy them yourself. Symlinks (as in the Hugging Face cache) are followed.
 - `--max-size` applies per shard; `--key` does not apply to folders.
 
-Limits: legacy non-zip `.pt` files and big-endian checkpoints are refused; complex dtypes and
+Old-format (pre-zip, `_use_new_zipfile_serialization=False`) checkpoints convert too: each of their five
+header pickles is scanned and parsed on its own, and a storage-length mismatch or trailing data is refused.
+
+Limits: very old tar-format `.pt` files, old-format storage views and big-endian checkpoints are refused; complex dtypes and
 quantised tensor types are not supported; tied or shared weights are written as separate copies.
 A `memo-bomb` finding is always refused, even with `--allow-suspicious`.
 

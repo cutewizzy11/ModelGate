@@ -133,7 +133,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   existing-output rules, failure on the last shard keeps an existing output, CLI), a 200-case mutation fuzz
   of the index bytes, and a real-torch test that rebuilds a model from converted shards with the official
   loader and gets identical outputs. A 384 MB, three-shard model converted with a peak of 89 MB.
-* Not covered: legacy non-zip shards, safetensors-to-pytorch, copying config and tokenizer files.
+* Not covered: safetensors-to-pytorch, copying config and tokenizer files.
 
 ## Resource-limited loading (0.7.0)
 
@@ -149,6 +149,18 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   garbage child replies including a memo bomb refused, CLI). Run on Python 3.13, 3.10 and with real torch.
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
+
+## Old-format PyTorch checkpoints (unreleased)
+
+* Found by converting a real model: `sshleifer/tiny-gpt2` uses the pre-zip format and was refused with a
+  misleading "not a dictionary of tensors". It is now read: the five header pickles (magic, protocol,
+  system info, object, storage keys) are located with `pickletools`, scanned and parsed one by one, the
+  header ones with an unpickler that allows no globals, the object with the same inert unpickler as zip files.
+* Storage lengths must match the pickle, storages must exactly fill the file, keys must match the tensors.
+  Storage views, big-endian files and the tar format are refused. Tests: 8 hand-built files (malicious global,
+  memo-bomb, truncation, trailing data, bad magic, random byte flips) and 2 real-torch round trips.
+* Not re-checked on the real GPT-2 file after the fix (the re-download was blocked); real-torch round trips
+  cover the format instead.
 
 ## GitHub Action and pre-commit hook (0.8.0)
 

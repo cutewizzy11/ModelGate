@@ -17,8 +17,11 @@ import hashlib
 import io
 import itertools
 import math
+import os
 import pickle
+import pickletools
 import re
+import struct
 import zipfile
 
 from .safetensors_io import DTYPES
@@ -33,6 +36,11 @@ MAX_DIMS = 16
 MAX_GATHER_ELEMENTS = 20_000_000          # strided (non-contiguous) copies run in pure Python
 MAX_PICKLE_BYTES = 256 * 1024 * 1024
 _KEY = re.compile(r"[0-9]{1,12}")
+_LEGACY_KEY = re.compile(r"[0-9]{1,20}")      # old files use the storage's memory address as its key
+# Old (pre-zip) torch.save files start with the pickled magic number 0x1950a86a20f9469cfc6c.
+_LEGACY_HEAD = b"\x80\x02\x8a\x0a\x6c\xfc\x9c\x46\xf9\x20\x6a\xa8\x50\x19\x2e"
+_LEGACY_MAGIC = 0x1950a86a20f9469cfc6c
+_LEGACY_WINDOW = 64 * 1024 * 1024         # the five header pickles must fit in this much of the file
 
 
 class CheckpointError(ValueError):
@@ -102,8 +110,10 @@ _GLOBALS = {
 
 
 class _CheckpointUnpickler(pickle.Unpickler):
-    def __init__(self, fileobj):
+    def __init__(self, fileobj, legacy=False):
         super().__init__(fileobj, fix_imports=False)
+        self._legacy = legacy
+        self.storages = {}            # legacy: key -> (dtype, numel), every storage the pickle mentions
 
     def find_class(self, module, name):
         if module == "torch" and name in STORAGE_DTYPES:
@@ -114,14 +124,30 @@ class _CheckpointUnpickler(pickle.Unpickler):
             raise pickle.UnpicklingError(f"blocked global: {module}.{name}") from None
 
     def persistent_load(self, pid):
-        ok = isinstance(pid, tuple) and len(pid) == 5 and pid[0] == "storage"
+        width = 6 if self._legacy else 5
+        ok = isinstance(pid, tuple) and len(pid) == width and pid[0] == "storage"
         if ok:
-            _, stype, key, _location, numel = pid
-            ok = (isinstance(stype, _StorageType) and isinstance(key, str) and _KEY.fullmatch(key)
+            stype, key, numel = pid[1], pid[2], pid[4]
+            ok = (isinstance(stype, _StorageType) and isinstance(key, str) and (_LEGACY_KEY if self._legacy else _KEY).fullmatch(key)
                   and _is_int(numel) and numel >= 0)
+            if ok and self._legacy:
+                if pid[5] is not None:
+                    raise pickle.UnpicklingError("storage views in old-format checkpoints are not supported")
+                if self.storages.setdefault(key, (stype.dtype, numel)) != (stype.dtype, numel):
+                    raise pickle.UnpicklingError("one storage is described two different ways")
         if not ok:
             raise pickle.UnpicklingError("unsupported persistent id")
         return StorageRef(stype.dtype, key, numel)
+
+
+class _PlainUnpickler(pickle.Unpickler):
+    """For the small header pickles of an old-format file: plain numbers, strings, lists and dicts only."""
+
+    def find_class(self, module, name):
+        raise pickle.UnpicklingError(f"blocked global: {module}.{name}")
+
+    def persistent_load(self, pid):
+        raise pickle.UnpicklingError("unexpected persistent id")
 
 
 def is_contiguous(shape, stride):
@@ -152,10 +178,19 @@ class TorchCheckpoint:
             digest.update(chunk)
         self.sha256 = digest.hexdigest()
         self._fh.seek(0)
+        self._cache = collections.OrderedDict()
+        self.format = "pytorch-zip"
+        if self._fh.read(len(_LEGACY_HEAD)) == _LEGACY_HEAD:
+            self.format = "pytorch-legacy"
+            self._fh.seek(0)
+            self._open_legacy(allow, allow_suspicious)
+            return
+        self._fh.seek(0)
         try:
             self._zip = zipfile.ZipFile(self._fh)
         except zipfile.BadZipFile as exc:
-            raise CheckpointError("not a zip file (legacy non-zip PyTorch checkpoints are not supported)") from exc
+            raise CheckpointError("not a PyTorch checkpoint: it is neither a zip file nor an old-format "
+                                  "torch.save file (very old tar-format files are not supported)") from exc
         pkls = [i for i in self._zip.infolist() if i.filename == "data.pkl" or i.filename.endswith("/data.pkl")]
         if len(pkls) != 1:
             raise CheckpointError(f"expected exactly one data.pkl in the archive, found {len(pkls)}")
@@ -172,6 +207,16 @@ class TorchCheckpoint:
         data = self._read(info, MAX_PICKLE_BYTES)
         report = scan_bytes(data, source=self.path + "::" + info.filename, allow=allow)
         self.report = report
+        self._gate(report, allow_suspicious)
+        try:
+            self.root = _CheckpointUnpickler(io.BytesIO(data)).load()
+        except CheckpointError:
+            raise
+        except Exception as exc:
+            raise CheckpointError(f"data.pkl was refused: {type(exc).__name__}: {exc}", report, code=2) from exc
+
+    @staticmethod
+    def _gate(report, allow_suspicious):
         if report.verdict == "unsafe":
             raise CheckpointError("scan verdict: unsafe", report, code=2)
         if any(f.kind == "memo-bomb" for f in report.findings):
@@ -179,13 +224,65 @@ class TorchCheckpoint:
                                   "this cannot be overridden", report, code=1)
         if report.verdict == "suspicious" and not allow_suspicious:
             raise CheckpointError("scan verdict: suspicious", report, code=1)
+
+    # ---- old (pre-zip) torch.save format -----------------------------------------------------------
+    # Five pickles back to back: magic number, protocol version, system info, the object (tensors are
+    # persistent ids), the sorted list of storage keys. Then, per key, an 8-byte element count and the raw
+    # bytes. Each pickle is located, scanned and parsed on its own, exactly as the bytes appear in the file.
+    def _open_legacy(self, allow, allow_suspicious):
+        size = os.fstat(self._fh.fileno()).st_size
+        window = io.BytesIO(self._fh.read(min(size, _LEGACY_WINDOW)))
+        spans = []
+        for _ in range(5):
+            start = window.tell()
+            try:
+                for op, _arg, pos in pickletools.genops(window):
+                    if op.name == "STOP":
+                        break
+                else:
+                    raise ValueError("no end")
+            except Exception:
+                raise CheckpointError("old-format checkpoint: the header pickles are damaged, truncated or "
+                                      "too large") from None
+            spans.append((start, window.tell()))
+        raw = window.getvalue()
+        parts = [raw[a:b] for a, b in spans]
+        reports = [scan_bytes(part, source=f"{self.path}::pickle{i + 1}", allow=allow)
+                   for i, part in enumerate(parts)]
+        for r in reports:
+            self._gate(r, allow_suspicious)
+        self.report = reports[3]
         try:
-            self.root = _CheckpointUnpickler(io.BytesIO(data)).load()
+            magic, proto, sysinfo, keys = (_PlainUnpickler(io.BytesIO(parts[i])).load() for i in (0, 1, 2, 4))
+            unpickler = _CheckpointUnpickler(io.BytesIO(parts[3]), legacy=True)
+            self.root = unpickler.load()
         except CheckpointError:
             raise
         except Exception as exc:
-            raise CheckpointError(f"data.pkl was refused: {type(exc).__name__}: {exc}", report, code=2) from exc
-        self._cache = collections.OrderedDict()
+            raise CheckpointError(f"old-format checkpoint was refused: {type(exc).__name__}: {exc}",
+                                  self.report, code=2) from exc
+        if magic != _LEGACY_MAGIC or proto != 1001:
+            raise CheckpointError("old-format checkpoint: wrong magic number or protocol version")
+        if not isinstance(sysinfo, dict) or sysinfo.get("little_endian") is not True:
+            raise CheckpointError("big-endian checkpoints are not supported")
+        if (not isinstance(keys, list) or len(keys) > 10_000_000 or not all(isinstance(k, str) for k in keys)
+                or len(set(keys)) != len(keys) or set(keys) != set(unpickler.storages)):
+            raise CheckpointError("old-format checkpoint: the storage list does not match the tensors")
+        pos = spans[-1][1]
+        self._legacy_index = {}
+        for key in keys:
+            dtype, numel = unpickler.storages[key]
+            nbytes = numel * DTYPES[dtype]
+            self._fh.seek(pos)
+            head = self._fh.read(8)
+            if len(head) != 8 or struct.unpack("<q", head)[0] != numel:
+                raise CheckpointError(f"old-format checkpoint: storage {key} has the wrong length")
+            if pos + 8 + nbytes > size:
+                raise CheckpointError(f"old-format checkpoint: storage {key} runs past the end of the file")
+            self._legacy_index[key] = pos + 8
+            pos += 8 + nbytes
+        if pos != size:
+            raise CheckpointError("old-format checkpoint: unexpected data after the last storage")
 
     # ---- reading ---------------------------------------------------------------------------------
     def _read(self, info, limit):
@@ -206,6 +303,18 @@ class TorchCheckpoint:
         if ref.key in self._cache:
             self._cache.move_to_end(ref.key)
             return self._cache[ref.key]
+        if self.format == "pytorch-legacy":
+            nbytes = ref.numel * DTYPES[ref.dtype]
+            if nbytes > self.max_bytes:
+                raise CheckpointError(f"storage {ref.key} is larger than the limit")
+            self._fh.seek(self._legacy_index[ref.key])
+            data = self._fh.read(nbytes)
+            if len(data) != nbytes:
+                raise CheckpointError(f"storage {ref.key} is cut short")
+            self._cache[ref.key] = data
+            while len(self._cache) > 3:
+                self._cache.popitem(last=False)
+            return data
         try:
             info = self._zip.getinfo(f"{self._prefix}data/{ref.key}")
         except KeyError:

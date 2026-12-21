@@ -4,8 +4,9 @@
     result = convert("model.pt", "model.safetensors")
 
 Two kinds of source are supported:
-  * PyTorch zip checkpoints (.pt/.pth/.bin written by torch.save): read with modelgate.torchzip,
-    which never imports torch and never runs anything from the file.
+  * PyTorch checkpoints (.pt/.pth/.bin written by torch.save), both the zip format and the older
+    pre-zip format: read with modelgate.torchzip, which never imports torch and never runs anything
+    from the file.
   * Plain pickle files holding a dict of NumPy arrays: scanned, then loaded through the allow-list
     loader (needs numpy installed). Object-dtype arrays are refused.
 Anything else is refused with advice.
@@ -78,7 +79,7 @@ def _from_torch(src, allow, allow_suspicious, key, max_bytes, dst, metadata, for
             meta = {"format": "pt", "converted_by": f"ModelGate {__version__}", "source_sha256": ck.sha256}
             meta.update(metadata or {})
             digest, total = write_safetensors(dst, specs, lambda n: ck.tensor_bytes(tensors[n]), meta, force)
-            return ConvertResult(source_format="pytorch-zip", source_sha256=ck.sha256, output_sha256=digest,
+            return ConvertResult(source_format=ck.format, source_sha256=ck.sha256, output_sha256=digest,
                                  tensors=len(specs), data_bytes=total, skipped=skipped,
                                  scan=ck.report.verdict)
     except CheckpointError as exc:
@@ -155,7 +156,7 @@ def convert(src, dst, allow=None, allow_suspicious=False, key=None, metadata=Non
     with open(src, "rb") as fh:
         head = fh.read(8)
     try:
-        if head.startswith(b"PK\x03\x04"):
+        if head.startswith(b"PK\x03\x04") or head.startswith(b"\x80\x02\x8a\x0a\x6c\xfc\x9c"):
             return _from_torch(src, allow, allow_suspicious, key, max_bytes, dst, metadata, force)
         if head.startswith(b"\x93NUMPY") or head[:2] == b"\x1f\x8b":
             raise ConvertError("this looks like .npy or compressed data; load it with numpy yourself and use safetensors.numpy.save_file")
