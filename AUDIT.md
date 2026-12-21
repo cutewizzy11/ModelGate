@@ -150,7 +150,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
-## Evaluation on the ShadowPickle authors' example models (unreleased)
+## Evaluation on the ShadowPickle authors' example models (0.8.2)
 
 * Scanned only (never unpickled): 32 example files the paper's authors published, 26 small pickles from a
   Hugging Face repo, one 17 MB checkpoint from the same repo, and 5 checkpoints of 17 MB from a GitHub repo.
