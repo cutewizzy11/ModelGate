@@ -471,9 +471,9 @@ def _scan_npy(f, source, allow):
     return r
 
 
-def _scan_zip(path, allow, max_member):
+def _scan_zip(fh, path, allow, max_member):
     reports = []
-    with zipfile.ZipFile(path) as z:
+    with zipfile.ZipFile(fh) as z:
         for info in z.infolist():  # infolist() includes duplicate names; scan every one
             src = f"{path}::{info.filename}"
             lower = info.filename.lower()
@@ -511,12 +511,19 @@ def _scan_zip(path, allow, max_member):
     return reports
 
 
-def _sha256_file(path):
+def _sha256_handle(fh):
+    fh.seek(0)
     h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
+    for chunk in iter(lambda: fh.read(1 << 20), b""):
+        h.update(chunk)
+    fh.seek(0)
     return h.hexdigest()
+
+
+def _changed(path, sha):
+    """True if what `path` names no longer has the bytes that were hashed (rewritten or replaced)."""
+    with open(path, "rb") as fh:
+        return _sha256_handle(fh) != sha
 
 
 def _is_lfs_pointer(path):
@@ -556,40 +563,55 @@ def _explain_safetensors(path, report):
     report.findings.append(Finding("info", "safetensors", "valid safetensors file; it holds tensors and no pickle"))
 
 
+def _scan_open(fh, path, sha, allow, max_member):
+    is_zip = zipfile.is_zipfile(fh)
+    fh.seek(0)
+    if is_zip:
+        reports = _scan_zip(fh, path, allow, max_member)
+        for r in reports:
+            r.sha256 = r.sha256 or sha
+        return reports
+    head = fh.read(8)
+    fh.seek(0)
+    report = Report(source=path, sha256=sha)
+    for magic, label in _COMPRESSED.items():
+        if head.startswith(magic):
+            report.findings.append(Finding(
+                "suspicious", "compressed-container", f"{label}-compressed file; decompress and scan the contents"))
+            return [report]
+    size = os.fstat(fh.fileno()).st_size
+    if size == 0:
+        report.findings.append(Finding("info", "empty-file", "file is empty; no pickle to scan"))
+        return [report]
+    # mmap: streamed by the OS page cache (no whole-file read), and without the
+    # per-opcode tell() system call that pickletools would make on a real file object.
+    with mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+        f = _Capped(mm, size)
+        if head.startswith(b"\x93NUMPY"):
+            r = _scan_npy(f, path, allow)
+            r.sha256 = sha
+            return [r]
+        _scan_stream(f, report, allow)
+    _explain_safetensors(path, report)
+    return [report]
+
+
 def scan_file(path, allow=None, max_member=DEFAULT_MAX_MEMBER):
-    """Scan a pickle, a PyTorch/NumPy zip, or a .npy file. Never raises on bad input."""
+    """Scan a pickle, a PyTorch/NumPy zip, or a .npy file. Never raises on bad input.
+
+    The file is opened once and hashed and scanned through that handle, then checked again, so the
+    sha256 in the report describes the bytes that were scanned.
+    """
     path = os.fspath(path)
     try:
-        sha = _sha256_file(path)
-        if zipfile.is_zipfile(path):
-            reports = _scan_zip(path, allow, max_member)
-            for r in reports:
-                r.sha256 = r.sha256 or sha
-            return reports
         with open(path, "rb") as fh:
-            head = fh.read(8)
-            fh.seek(0)
-            report = Report(source=path, sha256=sha)
-            for magic, label in _COMPRESSED.items():
-                if head.startswith(magic):
-                    report.findings.append(Finding(
-                        "suspicious", "compressed-container", f"{label}-compressed file; decompress and scan the contents"))
-                    return [report]
-            size = os.fstat(fh.fileno()).st_size
-            if size == 0:
-                report.findings.append(Finding("info", "empty-file", "file is empty; no pickle to scan"))
-                return [report]
-            # mmap: streamed by the OS page cache (no whole-file read), and without the
-            # per-opcode tell() system call that pickletools would make on a real file object.
-            with mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
-                f = _Capped(mm, size)
-                if head.startswith(b"\x93NUMPY"):
-                    r = _scan_npy(f, path, allow)
-                    r.sha256 = sha
-                    return [r]
-                _scan_stream(f, report, allow)
-            _explain_safetensors(path, report)
-            return [report]
+            sha = _sha256_handle(fh)
+            reports = _scan_open(fh, path, sha, allow, max_member)
+            if _changed(path, sha):
+                reports[0].findings.append(Finding(
+                    "suspicious", "changed-during-scan",
+                    "the file was modified or replaced while it was being scanned; scan it again"))
+        return reports
     except Exception as exc:
         r = Report(source=path)
         r.findings.append(Finding("suspicious", "io-error", f"{type(exc).__name__}: {exc}"))

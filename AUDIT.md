@@ -218,6 +218,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Legacy torch files with several concatenated pickles are scanned, but a malicious pickle placed
   where only the multi-pickle loader would read it, and which pickletools cannot parse, relies on the probe.
 * Formats not parsed: compressed pickles, joblib with compression, Keras/HDF5 lambdas, ONNX custom ops.
-* The sha256 and the scan read the file separately; a file changed between the two is not detected.
+* `scan` hashes and scans through one open file, then hashes the path again and reports `changed-during-scan`
+  if it differs. A change made and undone entirely between the two hashes is still not detected.
   Load exactly the file you scanned and compare hashes.
 * CI file (`.github/workflows/test.yml`) is written but has not been run on GitHub.
