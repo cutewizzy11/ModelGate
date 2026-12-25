@@ -168,7 +168,7 @@ Pass a folder holding `pytorch_model.bin`, or the sharded layout (`pytorch_model
   every one has been checked. A refused or failed run leaves no output and no leftovers.
 - Memory stays at about one tensor's storage, not a whole shard. The output folder must be new or empty
   unless you pass `--force`, which replaces files with the same names and keeps the rest.
-- Config and tokenizer files are not copied; copy them yourself. Symlinks (as in the Hugging Face cache) are followed.
+- Symlinked shards (as in the Hugging Face cache) are followed.
 - `--max-size` applies per shard; `--key` does not apply to folders.
 
 Old-format (pre-zip, `_use_new_zipfile_serialization=False`) checkpoints convert too: each of their five
@@ -177,6 +177,12 @@ header pickles is scanned and parsed on its own, and a storage-length mismatch o
 Limits: very old tar-format `.pt` files, old-format storage views and big-endian checkpoints are refused; complex dtypes and
 quantised tensor types are not supported; tied or shared weights are written as separate copies.
 A `memo-bomb` finding is always refused, even with `--allow-suspicious`.
+
+Converting a folder also copies the files a model needs to be usable: `config.json`,
+`generation_config.json`, the processor configs and the tokenizer files (a fixed list of data files).
+Nothing else is copied, so no `.py` files and no pickles. `.json` files must parse, and a symlink is followed
+only inside the model folder or the Hugging Face cache. Anything left out is printed, and if the config
+names custom code (`auto_map`) you are told, because that code is not copied or checked.
 
 ## Policies, presets and SARIF
 
@@ -325,7 +331,7 @@ and copies the raw bytes.
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **233 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
+- **237 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.

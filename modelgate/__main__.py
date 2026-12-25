@@ -142,6 +142,13 @@ def _convert(ns, allow):
         if getattr(res, "shards", None):
             for sh in res.shards:
                 print(f"    {clean(sh['source'])} -> {clean(sh['output'])}  ({sh['tensors']} tensors, {sh['data_bytes']} bytes)")
+            if res.copied:
+                print(f"    copied: {', '.join(res.copied)}")
+            for item in res.not_copied:
+                print(f"    NOT copied: {item['file']} ({item['reason']})")
+            if res.needs_custom_code:
+                print("    note: the config names custom Python code (auto_map). That code was not copied or "
+                      "checked; do not load with trust_remote_code unless you have read it.")
             print("    sha256 of every source and output file is in modelgate-manifest.json")
         else:
             print(f"    source sha256 {res.source_sha256}")

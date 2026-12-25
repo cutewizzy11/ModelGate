@@ -133,7 +133,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   existing-output rules, failure on the last shard keeps an existing output, CLI), a 200-case mutation fuzz
   of the index bytes, and a real-torch test that rebuilds a model from converted shards with the official
   loader and gets identical outputs. A 384 MB, three-shard model converted with a peak of 89 MB.
-* Not covered: safetensors-to-pytorch, copying config and tokenizer files.
+* Not covered: safetensors-to-pytorch.
 
 ## Resource-limited loading (0.7.0)
 
@@ -149,6 +149,14 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   garbage child replies including a memo bomb refused, CLI). Run on Python 3.13, 3.10 and with real torch.
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
+
+## Copying config and tokenizer files (unreleased)
+
+* Folder conversion copies a fixed list of data file names, never `.py` or pickle files. The copied bytes and
+  their sha256 go in `modelgate-manifest.json`. Symlinks leading outside the model folder (or the HF cache's
+  `blobs`) are not followed, so a hostile folder cannot pull a private file into the output.
+* The files are only checked for being parseable JSON (where named `.json`). Their contents, including chat
+  templates, are not otherwise vetted.
 
 ## Scanning Hugging Face models by name (0.9.0)
 

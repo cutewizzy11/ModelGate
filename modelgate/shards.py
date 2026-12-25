@@ -14,9 +14,14 @@ be a plain file name that exists in the folder (no paths, no `..`); each shard m
 tensors the index says it holds (which also rules out a tensor appearing in two shards). Every shard then goes through the normal convert path: scanned,
 parsed without running anything, validated, written atomically.
 
+The config and tokenizer files a model needs are copied alongside, from a fixed list of data file names
+(COMPANIONS). Nothing else is copied: no .py files, no pickles. .json files must parse, and a symlink is
+followed only to a file in the folder or in the Hugging Face cache's `blobs` folder.
+
 Everything is built in a temporary folder next to the destination and only moved into place once every
 shard has been converted and checked, so a refused or failed run leaves no partial output.
 """
+import hashlib
 import json
 import os
 import re
@@ -32,6 +37,13 @@ SINGLE_NAME = "pytorch_model.bin"
 MAX_INDEX_BYTES = 32 * 1024 * 1024
 MAX_SHARDS = 100_000
 _SHARD_SUFFIXES = (".bin", ".pt", ".pth")
+MAX_COMPANION_BYTES = 128 * 1024 * 1024
+COMPANIONS = frozenset({
+    "config.json", "generation_config.json", "preprocessor_config.json", "processor_config.json",
+    "image_processor_config.json", "feature_extractor_config.json", "tokenizer.json", "tokenizer_config.json",
+    "special_tokens_map.json", "added_tokens.json", "chat_template.json", "chat_template.jinja", "vocab.json",
+    "vocab.txt", "merges.txt", "tokenizer.model", "spiece.model", "sentencepiece.bpe.model",
+})
 
 
 def _plain_name(name, what):
@@ -86,6 +98,45 @@ def _write_json(path, obj):
         fh.write("\n")
         fh.flush()
         os.fsync(fh.fileno())
+
+
+def _inside(src, path):
+    """True if `path`, after following symlinks, is a file of this model folder or of its HF cache blobs."""
+    parent = os.path.normcase(os.path.dirname(os.path.realpath(path)))
+    homes = (os.path.realpath(src), os.path.realpath(os.path.join(os.path.abspath(src), "..", "..", "blobs")))
+    return parent in {os.path.normcase(h) for h in homes}
+
+
+def _copy_companions(src, out):
+    """Copy the known config/tokenizer files. Returns (copied, not_copied, needs_custom_code)."""
+    copied, not_copied, custom = [], [], False
+    for name in sorted(COMPANIONS.intersection(os.listdir(src))):
+        path = os.path.join(src, name)
+        why = data = None
+        if not os.path.isfile(path):
+            why = "not a file"
+        elif os.path.islink(path) and not _inside(src, path):
+            why = "a symlink that leads outside the model folder"
+        else:
+            try:
+                with open(path, "rb") as fh:
+                    data = fh.read(MAX_COMPANION_BYTES + 1)
+                if len(data) > MAX_COMPANION_BYTES:
+                    why = f"larger than {MAX_COMPANION_BYTES} bytes"
+                elif name.endswith(".json"):
+                    obj = json.loads(data.decode("utf-8-sig"))
+                    custom = custom or (isinstance(obj, dict) and "auto_map" in obj)
+            except (OSError, ValueError, RecursionError) as exc:
+                why = f"unreadable or not valid JSON ({type(exc).__name__})"
+        if why:
+            not_copied.append({"file": name, "reason": why})
+            continue
+        with open(os.path.join(out, name), "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        copied.append({"file": name, "sha256": hashlib.sha256(data).hexdigest()})
+    return copied, not_copied, custom
 
 
 def convert_dir(src, dst, allow=None, allow_suspicious=False, metadata=None, force=False,
@@ -148,12 +199,13 @@ def convert_dir(src, dst, allow=None, allow_suspicious=False, metadata=None, for
             results.append({"source": shard, "output": out_name, "tensors": res.tensors,
                             "data_bytes": res.data_bytes, "source_sha256": res.source_sha256,
                             "output_sha256": res.output_sha256, "scan": res.scan})
+        copied, not_copied, custom_code = _copy_companions(src, tmp)
         if sharded:
             _write_json(os.path.join(tmp, "model.safetensors.index.json"),
                         {"metadata": {"total_size": total_size}, "weight_map": dict(sorted(weight_map.items()))})
         _write_json(os.path.join(tmp, "modelgate-manifest.json"),
                     {"converted_by": f"ModelGate {__version__}", "layout": "sharded" if sharded else "single",
-                     "files": results})
+                     "files": results, "copied": copied, "not_copied": not_copied})
         _publish(tmp, dst, force)
         published = True
     finally:
@@ -164,6 +216,7 @@ def convert_dir(src, dst, allow=None, allow_suspicious=False, metadata=None, for
     return ConvertResult(source_format="pytorch-sharded" if sharded else "pytorch-folder",
                          source_sha256=None, output_sha256=None, tensors=len(all_names), data_bytes=total_size,
                          skipped=sorted(set(skipped)), shards=results,
+                         copied=[c["file"] for c in copied], not_copied=not_copied, needs_custom_code=custom_code,
                          scan="suspicious" if "suspicious" in verdicts else "no-issues-found")
 
 
