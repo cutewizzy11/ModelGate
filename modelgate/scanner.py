@@ -32,6 +32,13 @@ _STR_PUSH = {"SHORT_BINUNICODE", "BINUNICODE", "BINUNICODE8", "UNICODE",
              "STRING", "BINSTRING", "SHORT_BINSTRING"}
 _CALLS = {"REDUCE", "NEWOBJ", "NEWOBJ_EX"}
 _EXT = {"EXT1", "EXT2", "EXT4"}
+_BYTES_PUSH = {"BINBYTES", "SHORT_BINBYTES", "BINBYTES8", "BYTEARRAY8"}
+_TUPLES = {"EMPTY_TUPLE", "TUPLE1", "TUPLE2", "TUPLE3", "TUPLE"}
+_KEEPS_TARGET = {"BUILD", "APPEND", "APPENDS", "SETITEM", "SETITEMS", "ADDITEMS"}  # leave the object on the stack
+# pickle never calls these with a lone string, bytes or another call's result as the first argument.
+_CONTAINERS = {("collections", "OrderedDict"), ("collections", "Counter"), ("collections", "deque"),
+               ("builtins", "dict"), ("builtins", "list"), ("builtins", "tuple"), ("builtins", "set"),
+               ("builtins", "frozenset")}
 _RANK = {"ok": 0, "info": 0, "suspicious": 1, "dangerous": 2}
 
 _COMPRESSED = {b"\x1f\x8b": "gzip", b"BZh": "bzip2", b"\xfd7zXZ": "xz", b"\x28\xb5\x2f\xfd": "zstd"}
@@ -80,7 +87,9 @@ def _build_opinfo():
         before = [t.name for t in op.stack_before]
         after = [t.name for t in op.stack_after]
         has_slice = "stackslice" in before
-        n_fixed = len([t for t in before if t not in ("markobject", "stackslice")])
+        # For opcodes that take everything above a MARK, n_fixed counts the items popped from BELOW the mark
+        # (the list, dict or set being filled). Counting one too many once let a pickle hide its real import.
+        n_fixed = before.index("mark") if has_slice else 0
         info[op.name] = (len(before), len(after), has_slice, n_fixed)
     return info
 
@@ -168,6 +177,28 @@ def _looks_like_code(text):
     return False
 
 
+class _Value:
+    """What the stack simulation remembers about a value that is not a string or a global."""
+    __slots__ = ("kind", "first")
+
+    def __init__(self, kind, first=None):
+        self.kind, self.first = kind, first          # kind: "tuple" | "bytes" | "result"
+
+
+def _odd_argument(callee, first):
+    """A finding detail if an allow-listed container is handed something pickle would never give it."""
+    if not (isinstance(callee, tuple) and len(callee) == 4 and (callee[1], callee[2]) in _CONTAINERS):
+        return None
+    if isinstance(first, str):
+        got = "a string"
+    elif isinstance(first, _Value) and first.kind in ("bytes", "result"):
+        got = "bytes" if first.kind == "bytes" else "the result of another call"
+    else:
+        return None
+    return (f"{callee[1]}.{callee[2]} is called with {got}; pickle never does that, so the file may rely on "
+            f"the name being replaced by something that runs it")
+
+
 def _mark_called(callee):
     if isinstance(callee, tuple) and callee and callee[0] == "G" and callee[3] is not None:
         callee[3].called = True
@@ -245,6 +276,11 @@ def _scan_one(f, allow):
     def pop():
         return stack.pop() if stack else UNKNOWN
 
+    def check_call(callee, first, offset):
+        why = _odd_argument(callee, first)
+        if why:
+            findings.append(Finding("suspicious", "argument-type", why, offset))
+
     def record(module, name, offset):
         module, name = normalise(module, name, proto)
         sev, why = classify(module, name, allow)
@@ -296,11 +332,17 @@ def _scan_one(f, allow):
                 attr = name_raw.rstrip(b"\n").decode("utf-8", "surrogateescape")
                 g = record(module, attr, pos)
                 if name == "INST":
-                    while stack and stack.pop() is not MARK:
-                        pass
+                    args = []
+                    while stack:
+                        item = stack.pop()
+                        if item is MARK:
+                            break
+                        args.append(item)
                     if g[3] is not None:
                         g[3].called = True
-                    stack.append(UNKNOWN)
+                    if args:
+                        check_call(g, args[-1], pos)
+                    stack.append(_Value("result"))
                 else:
                     stack.append(g)
                 continue
@@ -322,21 +364,27 @@ def _scan_one(f, allow):
                     f"{name} {arg}: extension-registry code hides the import target", pos))
 
             n_before, n_after, has_slice, n_fixed = _OPINFO[name]
+            popped, target = [], UNKNOWN                 # popped[0] is what was on top
             if has_slice:
-                popped = []
                 while stack:
                     item = stack.pop()
                     if item is MARK:
                         break
                     popped.append(item)
                 for _ in range(n_fixed):
-                    pop()
-                if name == "OBJ" and popped:
+                    target = pop()
+                if name == "OBJ" and popped:             # MARK class arg... OBJ
                     _mark_called(popped[-1])
+                    if len(popped) > 1:
+                        check_call(popped[-1], popped[-2], pos)
             elif n_before:
                 popped = [pop() for _ in range(n_before)]
+                target = popped[-1]
                 if name in _CALLS:
                     _mark_called(popped[-1])
+                    args = popped[1] if name == "NEWOBJ_EX" else popped[0]
+                    if isinstance(args, _Value) and args.kind == "tuple":
+                        check_call(popped[-1], args.first, pos)
             if n_after:
                 if name in _STR_PUSH:
                     text = _text(arg)
@@ -345,6 +393,14 @@ def _scan_one(f, allow):
                                                 "a string constant is Python source (imports or calls open/exec/os/...)",
                                                 pos))
                     stack.append(text)
+                elif name in _TUPLES:
+                    stack.append(_Value("tuple", popped[-1] if popped else None))
+                elif name in _BYTES_PUSH:
+                    stack.append(_Value("bytes"))
+                elif name in _CALLS or name == "OBJ":
+                    stack.append(_Value("result"))
+                elif name in _KEEPS_TARGET:
+                    stack.append(target)
                 else:
                     stack.extend([UNKNOWN] * n_after)
     except Exception as exc:  # truncated or corrupt: the real loader would fail too

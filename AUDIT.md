@@ -150,6 +150,22 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
+## Scan bypass through the stack simulation, and the argument-type check (unreleased)
+
+* **Scanner bypass, found by a new test and fixed.** For opcodes that consume a marked group (TUPLE, LIST, DICT,
+  APPENDS, SETITEMS, ...) the scanner popped one item too many from below the mark. A crafted pickle could make
+  the scanner resolve an allow-listed import while Python resolved a different one, so `scan` reported
+  `no-issues-found`. Confirmed on 0.8.2 with a harmless target. `load` and `convert` were not affected: their
+  unpicklers check every import against the allow list themselves. The GitHub Action and pre-commit hook only
+  scan, so they were affected.
+* `tests/test_stack_differential.py` compares the scanner with Python's unpickler (imports stubbed, nothing
+  runs) on 60,000 random pickles; a one-off run of 980,000 more found no case the scanner called clean.
+  This covers the generated opcode mix, not every possible pickle.
+* New `argument-type` finding: a container class (`OrderedDict`, `Counter`, `deque`, `dict`, `list`, `tuple`,
+  `set`, `frozenset`) called with a string, bytes or another call's result, whatever the text says. Pickle never
+  writes that. Unlike `embedded-code` it does not depend on the string looking like Python. A payload wrapped
+  in a list first would not trigger it.
+
 ## Evaluation on the ShadowPickle authors' example models (0.8.2)
 
 * Scanned only (never unpickled): 32 example files the paper's authors published, 26 small pickles from a
