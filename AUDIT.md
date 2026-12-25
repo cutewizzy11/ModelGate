@@ -150,7 +150,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
-## Scan bypass through the stack simulation, and the argument-type check (unreleased)
+## Scan bypass through the stack simulation, and the argument-type check (0.8.3)
 
 * **Scanner bypass, found by a new test and fixed.** For opcodes that consume a marked group (TUPLE, LIST, DICT,
   APPENDS, SETITEMS, ...) the scanner popped one item too many from below the mark. A crafted pickle could make
