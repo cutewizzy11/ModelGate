@@ -150,7 +150,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
-## Scanning Hugging Face models by name (unreleased)
+## Scanning Hugging Face models by name (0.9.0)
 
 * `modelgate scan hf:org/model` lists a repository at a resolved commit and scans its files one at a time.
   Standard library only (`urllib`), HTTPS only, including redirects; no token is read or sent.
