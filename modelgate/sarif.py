@@ -33,6 +33,7 @@ _RULES = {
     "empty-file": "The file is empty.",
     "safetensors": "A valid safetensors file: it holds tensors and no pickle.",
     "changed-during-scan": "The file was modified or replaced while it was being scanned, so the result may not describe what is on disk. Scan it again.",
+    "not-scanned": "A file in a remote repository was not downloaded and scanned in full, so nothing is known about it.",
     "argument-type": "A container class such as collections.OrderedDict is called with a string, bytes or another call's result. Pickle never writes that; the file may rely on the name being replaced by code that runs the argument.",
     "embedded-code": "A string inside the pickle is Python source code. A model file has no reason to carry code; it can be run through an overwritten module or a custom class.",
     "git-lfs-pointer": "A Git LFS pointer (a few lines of text), not the model itself; fetch and scan the real file.",

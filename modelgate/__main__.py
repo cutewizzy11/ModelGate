@@ -1,4 +1,4 @@
-"""Command line: python -m modelgate scan PATH [PATH ...] | load PATH  [options]
+"""Command line: python -m modelgate scan PATH|hf:org/model [...] | load PATH  [options]
 
 Exit codes: 0 nothing found / loaded, 1 suspicious / refused, 2 unsafe / refused as unsafe,
 3 usage error or nothing scanned.
@@ -176,7 +176,8 @@ def main(argv=None):
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--max-size", type=float, default=None, metavar="MIB",
                     help="load: refuse files larger than this many MiB (default 512); "
-                         "convert: refuse checkpoints with more tensor data than this (default 8192)")
+                         "convert: refuse checkpoints with more tensor data than this (default 8192); "
+                         "scan hf:: total download limit (default 2048)")
     ap.add_argument("-o", "--output", metavar="FILE", help="convert: the .safetensors file to write, or the output folder when the input is a model folder")
     ap.add_argument("--key", metavar="NAME", help="convert: take the tensors from this entry of the checkpoint dict")
     ap.add_argument("--metadata", action="append", default=[], metavar="KEY=VALUE",
@@ -223,7 +224,20 @@ def main(argv=None):
 
     reports = []
     for path in _paths(ns.paths, ns.all_files):
-        reports.extend(scan_file(path, allow=allow))
+        if path.startswith("hf:") and not os.path.exists(path):
+            from .hub import DEFAULT_MAX_BYTES, HubError, scan_hub
+            budget = DEFAULT_MAX_BYTES if ns.max_size is None else int(ns.max_size * 1024 * 1024)
+            try:
+                found = scan_hub(path, EXTS, allow=allow, all_files=ns.all_files, max_bytes=budget)
+            except HubError as exc:
+                print(f"modelgate: {clean(exc)}", file=sys.stderr)
+                return 3
+            if not found:
+                print(f"modelgate: {clean(path)} has no pickle-bearing files (--all-files scans everything)",
+                      file=sys.stderr)
+            reports.extend(found)
+        else:
+            reports.extend(scan_file(path, allow=allow))
     if not reports:
         print("modelgate: no files were scanned", file=sys.stderr)
         return 3

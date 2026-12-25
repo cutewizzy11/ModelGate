@@ -48,6 +48,20 @@ print(report.verdict)            # unsafe | suspicious | no-issues-found
 obj = safe_loads(data)           # raises UnpicklingError on any non-allowed global
 ```
 
+### Scan a Hugging Face model by name
+
+```
+modelgate scan hf:org/model
+modelgate scan hf:org/model@<branch, tag or commit>
+```
+
+The revision is resolved to a commit, then each pickle-bearing file (the same extensions as a folder
+scan; `--all-files` for everything) is downloaded to a temporary folder, scanned and deleted. Results are
+named `hf:org/model@<commit>/<file>`, so you can load exactly that commit afterwards. Downloads stop at
+2048 MiB per repository (`--max-size` changes it). A file that is skipped or cannot be fetched in full is
+reported `suspicious` (`not-scanned`), never clean. Public repositories only; no token is read or sent.
+This is the one command that uses the network.
+
 ## Pre-load check: scan, then load the same bytes
 
 ```
@@ -311,7 +325,7 @@ and copies the raw bytes.
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **225 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
+- **233 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.

@@ -150,6 +150,16 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
+## Scanning Hugging Face models by name (unreleased)
+
+* `modelgate scan hf:org/model` lists a repository at a resolved commit and scans its files one at a time.
+  Standard library only (`urllib`), HTTPS only, including redirects; no token is read or sent.
+* What the server says is not trusted: file names are never used as local paths, the next-page link must
+  stay on the Hub, sizes are enforced while streaming, and LFS sha256 values are compared when listed.
+  Anything skipped, short, long or mismatched is `suspicious`.
+* Tested against a fake Hub only. Not covered: private or gated repositories, and pickle files under other
+  extensions (the same limit as scanning a folder).
+
 ## Scan bypass through the stack simulation, and the argument-type check (0.8.3)
 
 * **Scanner bypass, found by a new test and fixed.** For opcodes that consume a marked group (TUPLE, LIST, DICT,
