@@ -6,7 +6,7 @@ A small, dependency-free **defensive** tool for ML model files that use Python's
 - **Safe loader:** an allow-list `Unpickler` that refuses every global not explicitly permitted, so unknown tricks fail closed.
 - **Differential fuzzer:** checks the scanner against CPython's real unpickler (see below).
 
-Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.9.0.
+Standard library only. Python 3.10+. Tested on 3.13 and 3.10. Version 0.10.0.
 
 ## Why
 
@@ -227,7 +227,7 @@ permissions:
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
   - id: modelgate
-    uses: cutewizzy11/ModelGate@v0.9.0      # better: the full commit SHA of that tag
+    uses: cutewizzy11/ModelGate@v0.10.0      # better: the full commit SHA of that tag
     with:
       path: models/                 # files or folders, space separated (default ".")
       fail-on: unsafe               # or "suspicious" (default)
@@ -250,7 +250,7 @@ notice, not a failure. The verdict also goes to the job summary.
 ```yaml
 repos:
   - repo: https://github.com/cutewizzy11/ModelGate
-    rev: v0.9.0
+    rev: v0.10.0
     hooks:
       - id: modelgate-scan
         # args: [--fail-on, unsafe, --allow, "mypkg.layers:*"]

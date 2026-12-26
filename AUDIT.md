@@ -150,13 +150,15 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
 * Not covered: the Linux `setrlimit` path was not run locally (CI only); macOS has no memory limit;
   file and network access from the child are not blocked.
 
-## Copying config and tokenizer files (unreleased)
+## Copying config and tokenizer files (0.10.0)
 
 * Folder conversion copies a fixed list of data file names, never `.py` or pickle files. The copied bytes and
   their sha256 go in `modelgate-manifest.json`. Symlinks leading outside the model folder (or the HF cache's
   `blobs`) are not followed, so a hostile folder cannot pull a private file into the output.
 * The files are only checked for being parseable JSON (where named `.json`). Their contents, including chat
   templates, are not otherwise vetted.
+* Checked on one real model (`hf-internal-testing/tiny-random-bert`): 101 tensors identical, copied files
+  identical, and `transformers` gave identical outputs from the converted folder.
 
 ## Scanning Hugging Face models by name (0.9.0)
 
