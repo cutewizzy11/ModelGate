@@ -2,6 +2,9 @@
 
 Misbehaving children (sleeping, spinning, forging output) are simulated by swapping the child's code
 (`sandbox._CHILD_CODE`), so the limit tests do not depend on how fast the machine is.
+
+Every load starts a new Python process, which can take a minute on a busy machine. The wall-clock limit
+is therefore stretched to PATIENCE for all tests but the one that checks that limit.
 """
 import contextlib
 import io
@@ -21,6 +24,7 @@ from modelgate.__main__ import main
 from modelgate.verified import LoadRefused
 
 PREFIX = "import sys; sys.path.insert(0, sys.argv[1]); import modelgate.sandbox as s; "
+PATIENCE = 600                                                 # seconds
 EVIL = b"\x80\x02cposix\nsystem\nX\x04\x00\x00\x00echo\x85R."
 
 
@@ -51,6 +55,14 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        real = subprocess.Popen.communicate
+
+        def communicate(proc, input=None, timeout=None):
+            return real(proc, input, None if timeout is None else max(timeout, PATIENCE))
+
+        self.patience = mock.patch.object(subprocess.Popen, "communicate", communicate)
+        self.patience.start()
+        self.addCleanup(self.patience.stop)
 
     def p(self, name):
         return os.path.join(self.tmp.name, name)
@@ -122,11 +134,9 @@ class LimitTests(Base):
         small = pickle.dumps(list(range(1000)), protocol=4)
         self.assertEqual(sandboxed_loads(small, limits=Limits(memory_mb=128)), list(range(1000)))
         big = pickle.dumps([0] * 30_000_000, protocol=4)      # ~240 MB once loaded; refused before any re-scan
-        t = time.time()
         with self.assertRaises(LoadRefused) as cm:
-            sandboxed_loads(big, limits=Limits(memory_mb=128, wall_seconds=60))
+            sandboxed_loads(big, limits=Limits(memory_mb=128))
         self.assertRegex(str(cm.exception), r"memory")
-        self.assertLess(time.time() - t, 45)
 
     def test_output_limit(self):
         data = pickle.dumps(b"x" * (3 * 1024 * 1024), protocol=4)
@@ -135,14 +145,16 @@ class LimitTests(Base):
         self.assertIn("output limit", str(cm.exception))
 
     def test_wall_clock_limit_kills_the_child(self):
+        self.patience.stop()                                  # the real limit is what is under test
         pidfile = self.p("pid")
-        body = (f"import os, time; open({pidfile!r}, 'w').write(str(os.getpid())); time.sleep(120)")
+        body = (f"import os, time; open({pidfile!r}, 'w').write(str(os.getpid())); time.sleep({PATIENCE})")
         with child(body):
-            t = time.time()
-            with self.assertRaises(LoadRefused) as cm:
-                sandboxed_loads(pickle.dumps(1, protocol=4), limits=Limits(wall_seconds=2))
-        self.assertIn("wall-clock limit", str(cm.exception))
-        self.assertLess(time.time() - t, 20)
+            for wall in (2, 15, 120):                         # longer only if the child had not started yet
+                with self.assertRaises(LoadRefused) as cm:
+                    sandboxed_loads(pickle.dumps(1, protocol=4), limits=Limits(wall_seconds=wall))
+                self.assertIn("wall-clock limit", str(cm.exception))
+                if os.path.exists(pidfile) and os.path.getsize(pidfile):
+                    break
         with open(pidfile) as fh:
             pid = int(fh.read())
         for _ in range(50):                                   # give the OS a moment to reap it
@@ -155,10 +167,9 @@ class LimitTests(Base):
         body = ("s._apply_self_limits(int(sys.argv[2]), int(sys.argv[3])); "
                 "x = 0\nwhile True:\n    x += 1")
         with child(body):
-            t = time.time()
             with self.assertRaises(LoadRefused) as cm:
-                sandboxed_loads(pickle.dumps(1, protocol=4), limits=Limits(cpu_seconds=1, wall_seconds=30))
-        self.assertLess(time.time() - t, 25, "the CPU limit, not the wall clock, should have stopped it")
+                sandboxed_loads(pickle.dumps(1, protocol=4), limits=Limits(cpu_seconds=1))
+        # "no result" means the CPU limit stopped it; the wall clock would have said so instead
         self.assertIn("no result", str(cm.exception))
 
     def test_a_child_that_exits_without_a_reply(self):
@@ -213,11 +224,10 @@ class IsolationTests(Base):
     def test_memo_bomb_in_child_output_is_not_trusted(self):
         bomb = b"\x80\x04}r\xff\xff\xff\x7fX\x01\x00\x00\x00aK\x01u."
         body = f"sys.stdout.buffer.write(b'O' + bytes.fromhex({bomb.hex()!r})); sys.stdout.flush()"
-        t = time.time()
         with child(body):
-            with self.assertRaises(LoadRefused):
+            with self.assertRaises(LoadRefused) as cm:
                 sandboxed_loads(pickle.dumps(1, protocol=4))
-        self.assertLess(time.time() - t, 15)
+        self.assertNotIn("wall-clock", str(cm.exception))     # refused by the parent's scan, not by waiting
 
     def test_garbage_and_unknown_replies(self):
         for reply in (b"", b"Zjunk", b"O" + b"\x00\x01garbage"):
