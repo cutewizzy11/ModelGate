@@ -1,0 +1,12 @@
+name: False positive
+description: An ordinary model file is reported suspicious or unsafe
+labels: [false-positive]
+body:
+  - type: input
+    id: source
+    attributes: {label: Where the model comes from, description: "A public link or the library and code that saved it. Do not attach private models."}
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes: {label: "Output of `modelgate scan` or `modelgate imports`", render: shell}
+    validations: {required: true}

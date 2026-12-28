@@ -1,0 +1,23 @@
+name: Bug report
+description: Something crashes, errors or behaves wrongly (not a scanner bypass)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "If a dangerous file is reported as clean, do **not** file it here. Report it privately (see SECURITY.md)."
+  - type: input
+    id: version
+    attributes: {label: ModelGate version, placeholder: "python -m modelgate --version"}
+    validations: {required: true}
+  - type: input
+    id: environment
+    attributes: {label: Python version and operating system}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: Command and steps, render: shell}
+    validations: {required: true}
+  - type: textarea
+    id: result
+    attributes: {label: What happened and what you expected}
+    validations: {required: true}
