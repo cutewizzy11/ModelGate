@@ -230,7 +230,7 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   itself can only run on GitHub: a CI job (`integrations`) runs it from the commit on benign and unsafe samples,
   and runs `pre-commit try-repo`. Until that job has passed on GitHub, the action is untested there.
 
-## Allow-list helper (`modelgate imports`)
+## Allow-list helper, `modelgate imports` (0.11.0)
 
 The risk in a helper like this is that it turns a hostile file into an allow list. So:
 
