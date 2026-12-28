@@ -29,11 +29,12 @@ python -m modelgate scan ./models --json
 python -m modelgate scan ./models --fail-on unsafe --allow mypkg.layers:*
 ```
 
-The other two commands, covered in their own sections below:
+The other commands, covered in their own sections below:
 
 ```
 python -m modelgate load model.pkl                              # scan, then load the same bytes
 python -m modelgate convert model.pt -o model.safetensors       # PyTorch checkpoint to safetensors, no pickle run
+python -m modelgate imports model.pt                            # what it imports, to help build an allow list
 ```
 
 Exit codes for `scan`: `0` nothing found, `1` suspicious, `2` unsafe, `3` usage error or nothing scanned.
@@ -184,6 +185,23 @@ Nothing else is copied, so no `.py` files and no pickles. `.json` files must par
 only inside the model folder or the Hugging Face cache. Anything left out is printed, and if the config
 names custom code (`auto_map`) you are told, because that code is not copied or checked.
 
+## Build an allow list: see what a file imports
+
+```
+modelgate imports model.pt                  # every import, marked allowed, review or never
+modelgate imports model.pt -o draft.json    # also write a draft policy file
+```
+
+`review` means a person could add the name to the allow list. `never` means it is dangerous, or something
+the allow list cannot or should not approve (indirection helpers such as `getattr`, dotted attribute paths,
+`*`, names that are not plain ASCII identifiers). **The draft approves nothing.** It lists the names under
+`"review"`, which `--policy` rejects. Move the names you trust into `"allow"`, delete `"review"`, then pass
+the file with `--policy`. Importing a name runs its module's code, so allow only modules you know.
+
+No draft is written for an `unsafe` file. Lines marked `ALSO` are other scan findings, which an allow list
+does not clear. Takes local files and folders, not `hf:` names. Exit codes: `0` nothing to review,
+`1` something to review or look at, `2` unsafe, `3` usage error.
+
 ## Policies, presets and SARIF
 
 ```
@@ -265,7 +283,7 @@ parseable pickle is still `suspicious`, and a file holding a dangerous pickle is
 
 ```mermaid
 flowchart TD
-    user([User]) --> cli["CLI: __main__.py<br/>scan / load / convert"]
+    user([User]) --> cli["CLI: __main__.py<br/>scan / load / convert / imports"]
 
     subgraph scanning [Policy and scanning]
         policy["policy.py<br/>allow list, deny list, presets"]
@@ -331,7 +349,7 @@ and copies the raw bytes.
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **237 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
+- **247 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.

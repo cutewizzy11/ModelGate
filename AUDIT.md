@@ -230,6 +230,18 @@ techniques, so it is not a claim about ShadowPickle or PickleBench. 99 tests pas
   itself can only run on GitHub: a CI job (`integrations`) runs it from the commit on benign and unsafe samples,
   and runs `pre-commit try-repo`. Until that job has passed on GitHub, the action is untested there.
 
+## Allow-list helper (`modelgate imports`)
+
+The risk in a helper like this is that it turns a hostile file into an allow list. So:
+
+- The draft is inert: its names are under `review`, which `load_policy` rejects, until a person edits it.
+- `*` is never offered (it would allow a whole module), nor are dangerous imports, indirection helpers,
+  dotted paths, or names that are not plain ASCII identifiers (a Cyrillic letter can imitate `os`).
+- No draft is written when the verdict is `unsafe`, and an input file is never overwritten.
+
+What it cannot do: the deny list is incomplete, so a name marked `review` may still be harmful. Imports in
+data the scanner could not parse are not listed; the parse error is shown instead. 10 tests.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

@@ -160,6 +160,61 @@ def _convert(ns, allow):
     return 0
 
 
+def _imports(ns, allow):
+    from .allowlist import draft, review
+    reports = []
+    for path in _paths(ns.paths, ns.all_files):
+        if path.startswith("hf:") and not os.path.exists(path):
+            print("modelgate: imports takes local files; download the model first", file=sys.stderr)
+            return 3
+        reports.extend(scan_file(path, allow=allow))
+    if not reports:
+        print("modelgate: no files were scanned", file=sys.stderr)
+        return 3
+    entries = review(reports, allow)
+    # everything scan would report apart from the imports listed here: an allow list does not clear these
+    others = [(r.source, f) for r in reports for f in r.findings if f.kind != "import" and f.severity != "info"]
+    unsafe = any(r.verdict == "unsafe" for r in reports)
+
+    if ns.json:
+        print(json.dumps({"modelgate": __version__, "imports": entries,
+                          "other_findings": [{"source": s, **f.as_dict()} for s, f in others]}, indent=2))
+    else:
+        if not entries:
+            print("The scan found that this imports nothing.")
+        for e in entries:
+            print(f"{e['status'].upper():8} {clean(e['module'])}:{clean(e['name'])}  ({clean(e['reason'])})")
+        for source, f in others:
+            print(f"ALSO     {clean(source)}: {f.kind}: {clean(f.detail)}")
+        if others:
+            print("The list above may be incomplete, and adding to the allow list does not clear the ALSO lines.")
+        if any(e["status"] == "review" for e in entries):
+            print("Importing a name runs its module's code. Allow only modules you know and trust.")
+
+    if ns.output:
+        if unsafe:
+            print("modelgate: the file is unsafe; no draft written", file=sys.stderr)
+        else:
+            if any(os.path.exists(ns.output) and os.path.exists(p) and os.path.samefile(ns.output, p)
+                   for p in [r.source.split("::")[0] for r in reports]):
+                print("modelgate: the draft cannot overwrite a file being checked", file=sys.stderr)
+                return 3
+            try:
+                with open(ns.output, "w" if ns.force else "x", encoding="utf-8") as fh:
+                    json.dump(draft(entries), fh, indent=2)
+                    fh.write("\n")
+            except OSError as exc:
+                print(f"modelgate: cannot write {clean(ns.output)}: {clean(exc.strerror or exc)} "
+                      "(--force overwrites)", file=sys.stderr)
+                return 3
+            print(f"Draft written to {clean(ns.output)}. It approves nothing: move the names you trust "
+                  'from "review" to "allow" and delete "review", then pass it with --policy.', file=sys.stderr)
+
+    if unsafe:
+        return 2
+    return 1 if others or any(e["status"] != "allowed" for e in entries) else 0
+
+
 def _make_output_safe():
     """Never let a hostile name crash the report: escape what the console cannot encode.
 
@@ -178,18 +233,20 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="modelgate",
         description="Pickle scanner (never unpickles) and verified loader. "
-                    "'scan' checks files; 'load' scans then loads one file through the allow-list loader.")
-    ap.add_argument("command", choices=["scan", "load", "convert"])
+                    "'scan' checks files; 'load' scans then loads one file through the allow-list loader; "
+                    "'imports' lists what files import and can draft an allow list for you to review.")
+    ap.add_argument("command", choices=["scan", "load", "convert", "imports"])
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--max-size", type=float, default=None, metavar="MIB",
                     help="load: refuse files larger than this many MiB (default 512); "
                          "convert: refuse checkpoints with more tensor data than this (default 8192); "
                          "scan hf:: total download limit (default 2048)")
-    ap.add_argument("-o", "--output", metavar="FILE", help="convert: the .safetensors file to write, or the output folder when the input is a model folder")
+    ap.add_argument("-o", "--output", metavar="FILE", help="convert: the .safetensors file to write, or the output folder when the input is a model folder; "
+                         "imports: write a draft allow list here")
     ap.add_argument("--key", metavar="NAME", help="convert: take the tensors from this entry of the checkpoint dict")
     ap.add_argument("--metadata", action="append", default=[], metavar="KEY=VALUE",
                     help="convert: add a metadata entry to the safetensors header (repeatable)")
-    ap.add_argument("--force", action="store_true", help="convert: overwrite an existing output file")
+    ap.add_argument("--force", action="store_true", help="convert, imports: overwrite an existing output file")
     ap.add_argument("--sandbox", action="store_true",
                     help="load (and convert of a plain pickle): unpickle in a child process with memory, CPU and "
                          "time limits (defaults 1024 MiB, 30 s CPU, 60 s wall clock)")
@@ -228,6 +285,8 @@ def main(argv=None):
         return _load(ns, allow)
     if ns.command == "convert":
         return _convert(ns, allow)
+    if ns.command == "imports":
+        return _imports(ns, allow)
 
     reports = []
     for path in _paths(ns.paths, ns.all_files):

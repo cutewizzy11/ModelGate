@@ -64,6 +64,7 @@ class Report:
     opcodes: int = 0
     pickles: int = 0
     findings: list = field(default_factory=list)
+    imports: dict = field(default_factory=dict)      # (module, name) -> None, in order of appearance
 
     @property
     def verdict(self):
@@ -264,7 +265,7 @@ def _probe_unparsed(f, start, allow):
     return out
 
 
-def _scan_one(f, allow):
+def _scan_one(f, allow, imports):
     """Scan one pickle from seekable binary file f.
 
     Returns (ok, findings, opcode_count, resume_offset). On failure resume_offset is where the
@@ -283,6 +284,7 @@ def _scan_one(f, allow):
 
     def record(module, name, offset):
         module, name = normalise(module, name, proto)
+        imports[module, name] = None
         sev, why = classify(module, name, allow)
         fnd = None
         if sev != "ok":
@@ -417,7 +419,10 @@ def _scan_stream(f, report, allow):
         if not f.read(1):
             break
         f.seek(start)
-        ok, findings, ops, resume = _scan_one(f, allow)
+        imports = {}
+        ok, findings, ops, resume = _scan_one(f, allow, imports)
+        if ok or first:                                  # junk after a valid pickle is never executed
+            report.imports.update(imports)
         report.opcodes += ops
         if ok:
             report.pickles += 1
