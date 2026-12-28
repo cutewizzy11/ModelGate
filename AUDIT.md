@@ -242,7 +242,7 @@ The risk in a helper like this is that it turns a hostile file into an allow lis
 What it cannot do: the deny list is incomplete, so a name marked `review` may still be harmful. Imports in
 data the scanner could not parse are not listed; the parse error is shown instead. 10 tests.
 
-## File, network and process blocking in the sandbox
+## File, network and process blocking in the sandbox (0.12.0)
 
 The child now installs an audit hook (`modelgate/guard.py`) before unpickling. It denies writes, reads and
 directory listings outside `sys.path`, sockets, new processes, `ctypes`, and file removal or renaming.
