@@ -108,8 +108,12 @@ so the parent never reads bytes the original file controls. Python API:
   wall-clock limit is enforced by the parent, which kills the child and anything it started.
 - Windows and Linux enforce the memory limit. macOS ignores `RLIMIT_AS`, so there only the CPU and
   wall-clock limits apply.
-- It limits resources; it does not block file or network access from the child. That is not needed for
-  the allow-list path, which cannot call functions, but do not read it as a full sandbox.
+- While the child loads, it may not write files, read outside Python's import folders, use the network,
+  start processes or load native libraries. An attempt refuses the file, even if the code catches the
+  error. This guards against an allow-listed class misusing the arguments a hostile file gives it.
+  Importing an allow-listed module is not restricted.
+- The blocking is a Python audit hook, **not an operating-system sandbox**: native code that calls the
+  OS directly gets past it.
 - The result must survive a second pickling: unusual objects that load in-process can be refused here.
 - The memory limit was exercised on Windows. The Linux code path (`setrlimit`) is exercised by CI only.
 
@@ -349,7 +353,7 @@ and copies the raw bytes.
 
 See [AUDIT.md](AUDIT.md) for the full list of bugs found and fixed.
 
-- **247 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
+- **255 unit tests** (plus real-torch interop tests), passing on Python 3.13 and 3.10.
 - **Differential fuzzing** (`python tools/diff_fuzz.py 12000 SEED`): CPython's real `Unpickler` runs with
   `find_class` stubbed, so nothing executes. Every risky import it requests must be reported by the
   scanner, and every dangerous one must give an `unsafe` verdict. A 1,500-case run is part of the tests.
@@ -372,7 +376,8 @@ data is never parsed (a 200 MB archive scans in about 1.3 s).
   "suspicious" until you extend `policy.py` or pass `--allow`.
 - **`safe_loads` limits which classes can be built, not memory or time.** A 35-byte pickle can make
   CPython's own loader stall for minutes allocating a memo table. Scan first and cap input size, or
-  load with `--sandbox`, which adds memory, CPU and wall-clock limits in a child process.
+  load with `--sandbox`, which adds memory, CPU and wall-clock limits and blocks file and network access
+  in a child process.
 - Scan and hash read the file separately. Load exactly the file you scanned and compare sha256.
 - Not covered: compressed pickles, joblib compression, Keras HDF5 lambdas, ONNX custom ops.
 - Static scanning cannot prove a file is safe. For untrusted models prefer safetensors.

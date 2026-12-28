@@ -242,6 +242,17 @@ The risk in a helper like this is that it turns a hostile file into an allow lis
 What it cannot do: the deny list is incomplete, so a name marked `review` may still be harmful. Imports in
 data the scanner could not parse are not listed; the parse error is shown instead. 10 tests.
 
+## File, network and process blocking in the sandbox
+
+The child now installs an audit hook (`modelgate/guard.py`) before unpickling. It denies writes, reads and
+directory listings outside `sys.path`, sockets, new processes, `ctypes`, and file removal or renaming.
+A denied attempt is remembered, so catching the exception does not let the load succeed. Imports made by
+`find_class` are exempt. 8 tests, each with a harmless probe class.
+
+Limits: audit hooks are not a security boundary against native code or against code that already runs
+arbitrary Python. Files inside Python's import folders stay readable. Not tried: a large set of real
+third-party model classes, which may read files while loading and would now be refused under `--sandbox`.
+
 ## Still not covered
 
 * Not run against ShadowPickle's attack samples or PickleBench; nothing here is a claim about them.

@@ -12,14 +12,16 @@ How it works
      or by a Windows job object the parent attaches before it sends any input. A wall-clock limit is
      enforced by the parent, which kills the child (and anything it started) when it runs over.
   3. The child unpickles with the same allow-list unpickler, then pickles the result again with the
-     standard pickler and writes those bytes back (capped in size).
+     standard pickler and writes those bytes back (capped in size). While it does, file writes, reads
+     outside Python's import folders, the network, new processes and native library loading are
+     blocked (guard.py), and any attempt refuses the load.
   4. The parent scans the returned bytes, refuses anything that is not clean, and unpickles them with
      the allow-list unpickler. The parent therefore never sees bytes the hostile file controls, only
      bytes a pickler wrote from objects of allow-listed classes.
 
-What it does NOT do: it does not block file or network access from the child. Nothing in the allow-list
-path can call a function, so it is defence in depth for resources, not a full sandbox. Memory limits
-are not enforced on macOS (the OS ignores RLIMIT_AS); CPU and wall-clock limits are.
+What it does NOT do: the blocking is a Python audit hook, not an operating-system sandbox, so it is
+defence in depth against an allow-listed class being misused, not against arbitrary native code. Memory
+limits are not enforced on macOS (the OS ignores RLIMIT_AS); CPU and wall-clock limits are.
 
 The result must be picklable: a result nested deeper than Python's recursion limit, or holding objects
 that cannot be pickled, is refused by the sandboxed path even though an in-process load would work.
@@ -34,6 +36,7 @@ import sys
 import tempfile
 import time
 
+from .guard import Guard
 from .policy import ALLOWED
 from .safeload import RestrictedUnpickler
 from .scanner import scan_bytes
@@ -91,19 +94,36 @@ def _read_exact(stream, n):
     return data
 
 
+class _ChildUnpickler(RestrictedUnpickler):
+    def __init__(self, file, guard, **kw):
+        super().__init__(file, **kw)
+        self._guard = guard
+
+    def find_class(self, module, name):
+        self._guard.importing += 1                   # importing an allow-listed module may read and load
+        try:
+            return super().find_class(module, name)
+        finally:
+            self._guard.importing -= 1
+
+
 def _child_main(memory_bytes, cpu_seconds, max_output):
     out = sys.stdout.buffer
     sys.stdout = open(os.devnull, "w")               # nothing may write to the result pipe by accident
     _apply_self_limits(memory_bytes, cpu_seconds)
     stdin = sys.stdin.buffer
     status, body = b"E", b"sandbox protocol error"
+    guard = None
     try:
         (n,) = _HEADER.unpack(_read_exact(stdin, _HEADER.size))
         config = json.loads(_read_exact(stdin, n).decode("utf-8"))
         payload = stdin.read()
         allow = config["allow"]
         table = ALLOWED if allow is None else {m: set(names) for m, names in allow.items()}
-        obj = RestrictedUnpickler(io.BytesIO(payload), allow=table).load()
+        # the folder holding the package was added to sys.path only to import it; keep it unreadable
+        guard = Guard(exclude=[sys.argv[1]])
+        guard.install()
+        obj = _ChildUnpickler(io.BytesIO(payload), guard, allow=table).load()
         del payload
         result = pickle.dumps(obj, protocol=4)
         if len(result) > max_output:
@@ -114,6 +134,8 @@ def _child_main(memory_bytes, cpu_seconds, max_output):
         status, body = b"M", b""
     except BaseException as exc:                     # blocked global, truncated data, recursion, ...
         status, body = b"E", f"{type(exc).__name__}: {exc}".encode("utf-8", "replace")[:500]
+    if guard and guard.violation:                    # whatever happened next, say what was attempted
+        status, body = b"B", guard.violation.encode("utf-8", "replace")[:500]
     try:
         out.write(status + body)
         out.flush()
@@ -282,6 +304,9 @@ def _interpret(stdout, returncode, elapsed, limits, allow):
         raise LoadRefused(f"sandboxed loader ran out of memory (limit {limits.memory_mb} MiB)")
     if status == b"L":
         raise LoadRefused(f"the loaded object is larger than the output limit ({limits.max_output_mb} MiB when pickled)")
+    if status == b"B":
+        raise LoadRefused(f"the file made the loader do something the sandbox blocked: "
+                          f"{body.decode('utf-8', 'replace')}", code=2)
     if status == b"E":
         raise LoadRefused(f"safe loader refused the file: {body.decode('utf-8', 'replace')}", code=2)
     if status != b"O":
